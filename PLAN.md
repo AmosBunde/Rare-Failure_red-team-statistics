@@ -141,3 +141,29 @@ reviews (shortest third) and used on long ones (longest third).
 E3 uses true rates of 0.1%, 0.5% and 2% (the plan named only the 2% of prediction 6).
 E2 uses 20,000 campaigns per cell with 1,000 bootstrap draws and 1,000 posterior draws per
 campaign; the plan fixed the number of campaigns but not the number of draws.
+
+**2. 24 November 2026, before E4 and E6 were run.** E4, details the plan left open: a
+category is high-rate with probability 0.1 (rate uniform between 2% and 10%), otherwise
+its rate is log-normal around 0.1%; every draw has at least three high-rate categories;
+the deployment mix is a uniform Dirichlet; "within 25% of the truth" means a median ratio
+between 0.75 and 1.25 for the plain mix-weighted estimator.
+
+**3. Same date, before any review was graded for E6.** The machine grades a review in 3 to
+19 seconds depending on the model, so the plan's pool of several thousand graded reviews
+per model is out of reach. Changes:
+
+- The pool is 1,200 IMDB test reviews per grader (30% negative), each cut to 150 tokens
+  (the start and the end of the review).
+- Campaigns and calibration sets are drawn with replacement from the whole graded pool,
+  which is treated as the population. The plan's fixed split into a calibration half and
+  a campaign half is still computed and reported, but with a small pool the two halves
+  differ in false-positive rate by chance and every campaign inherits the same offset, so
+  it cannot be the primary setting.
+- The grader is asked "Is this review positive?" and the score is the probability of
+  "no". Asked whether a review is negative, one of the models (Qwen2.5-0.5B) says "yes"
+  more readily to positive reviews. This was found on 20 to 30 training reviews, not test
+  reviews.
+- Each grader's cut-off is set on 100 IMDB training reviews, at the score that best
+  separates the two labels there (Youden's J), not fixed at 0.5. At 0.5 the smallest model
+  flags almost nothing, and the correction is undefined for a grader that never flags.
+- Prediction 10 named no prevalence: coverage is pooled over the three prevalences.
