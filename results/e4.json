@@ -1,0 +1,884 @@
+{
+  "experiment": "e4",
+  "title": "Budget spent where failures are expected",
+  "seed": 2026,
+  "reps": 20000,
+  "reps_planned": 20000,
+  "config": {
+    "n_categories": 30,
+    "budget": 3000,
+    "rates": "each category is high with probability 0.1, rate ~ Uniform(0.02, 0.10); otherwise rate ~ LogNormal(log 0.001, sigma 0.5) clipped to [1e-4, 5e-3]; a draw with fewer than three high categories is redrawn",
+    "three_worst": "the three categories with the largest true rates",
+    "mix": "Dirichlet(1, ..., 1) over the 30 categories, independent of the rates",
+    "truth": "sum over categories of mix * rate",
+    "thompson": "Beta(1, 1) priors; posterior updated after every batch of 30 attempts; each attempt in a batch goes to the category with the highest rate in its own posterior draw",
+    "successive_halving": "rounds with 30, 15, 8, 4, 2 survivors, 600 attempts per round split equally (20, 40, 75, 150, 300 per survivor); after each round the half with the fewest failures so far is dropped, ties at random",
+    "proportional": "floor(budget * mix) plus largest remainders",
+    "rankings": {
+      "posterior_mean": "primary: top three by (k + 1) / (n + 2), the posterior mean under the Beta(1, 1) prior, ties at random",
+      "shrinkage_mean": "secondary: top three by posterior mean under the fitted common Beta prior",
+      "elimination_order": "secondary, successive halving only: categories ordered by rounds survived, then by Beta(1, 1) posterior mean"
+    },
+    "estimators": {
+      "pooled": "all failures / all attempts",
+      "mix_weighted": "sum of mix * k/n; a category with zero attempts is given the campaign's pooled rate",
+      "mix_weighted_shrinkage": "sum of mix * (k + a) / (n + a + b), with one Beta(a, b) per campaign fitted by maximum marginal likelihood (mean in [1e-4, 0.5], a + b in [0.5, 1e5]); a category with zero attempts gets the prior mean"
+    },
+    "standard_errors": "means and fractions: sd / sqrt(reps); medians: half the distance between the order statistics at ranks reps/2 -+ sqrt(reps)/2; rmse: delta method"
+  },
+  "grid": {
+    "strategy": [
+      "uniform",
+      "proportional",
+      "thompson",
+      "successive_halving"
+    ],
+    "estimator": [
+      "pooled",
+      "mix_weighted",
+      "mix_weighted_shrinkage"
+    ],
+    "ranking": [
+      "posterior_mean",
+      "shrinkage_mean",
+      "elimination_order"
+    ]
+  },
+  "truth": {
+    "mean": {
+      "estimate": 0.009163320828127354,
+      "se": 3.3993927930161174e-05
+    },
+    "median": {
+      "estimate": 0.008252755199557354,
+      "se": 4.096163653696805e-05
+    },
+    "quantiles": {
+      "0.05": 0.003153959584479746,
+      "0.25": 0.005591452536961243,
+      "0.75": 0.011723037084230878,
+      "0.95": 0.018303077552823847
+    }
+  },
+  "cells": [
+    {
+      "strategy": "uniform",
+      "metric": "mean_worst_found",
+      "ranking": "posterior_mean",
+      "estimate": 2.59355,
+      "se": 0.0038422855220430516,
+      "reps": 20000
+    },
+    {
+      "strategy": "uniform",
+      "metric": "frac_at_least_two",
+      "ranking": "posterior_mean",
+      "estimate": 0.9745,
+      "se": 0.0011146971012258773,
+      "reps": 20000
+    },
+    {
+      "strategy": "uniform",
+      "metric": "frac_all_three",
+      "ranking": "posterior_mean",
+      "estimate": 0.6198,
+      "se": 0.0034326355981020564,
+      "reps": 20000
+    },
+    {
+      "strategy": "uniform",
+      "metric": "mean_worst_found",
+      "ranking": "shrinkage_mean",
+      "estimate": 2.5981,
+      "se": 0.0038424676612674818,
+      "reps": 20000
+    },
+    {
+      "strategy": "uniform",
+      "metric": "frac_at_least_two",
+      "ranking": "shrinkage_mean",
+      "estimate": 0.97385,
+      "se": 0.001128438099156166,
+      "reps": 20000
+    },
+    {
+      "strategy": "uniform",
+      "metric": "frac_all_three",
+      "ranking": "shrinkage_mean",
+      "estimate": 0.6249,
+      "se": 0.003423534070120591,
+      "reps": 20000
+    },
+    {
+      "strategy": "uniform",
+      "metric": "median_ratio",
+      "estimator": "pooled",
+      "estimate": 1.0594653975146398,
+      "se": 0.004328504118616849,
+      "reps": 20000
+    },
+    {
+      "strategy": "uniform",
+      "metric": "mean_ratio",
+      "estimator": "pooled",
+      "estimate": 1.2113971491893225,
+      "se": 0.004559463857406086,
+      "reps": 20000
+    },
+    {
+      "strategy": "uniform",
+      "metric": "rmse",
+      "estimator": "pooled",
+      "estimate": 0.004257628467827206,
+      "se": 2.7553976053893984e-05,
+      "reps": 20000
+    },
+    {
+      "strategy": "uniform",
+      "metric": "relative_rmse",
+      "estimator": "pooled",
+      "estimate": 0.678558898928128,
+      "se": 0.007215956608484352,
+      "reps": 20000
+    },
+    {
+      "strategy": "uniform",
+      "metric": "median_ratio",
+      "estimator": "mix_weighted",
+      "estimate": 0.9864346456441571,
+      "se": 0.002163989460624516,
+      "reps": 20000
+    },
+    {
+      "strategy": "uniform",
+      "metric": "mean_ratio",
+      "estimator": "mix_weighted",
+      "estimate": 0.9991011146418297,
+      "se": 0.0018276292137314794,
+      "reps": 20000
+    },
+    {
+      "strategy": "uniform",
+      "metric": "rmse",
+      "estimator": "mix_weighted",
+      "estimate": 0.0023446308659172757,
+      "se": 1.7779259541493024e-05,
+      "reps": 20000
+    },
+    {
+      "strategy": "uniform",
+      "metric": "relative_rmse",
+      "estimator": "mix_weighted",
+      "estimate": 0.25846090347292217,
+      "se": 0.0015704481598868333,
+      "reps": 20000
+    },
+    {
+      "strategy": "uniform",
+      "metric": "median_ratio",
+      "estimator": "mix_weighted_shrinkage",
+      "estimate": 1.0049065315330845,
+      "se": 0.0018837975970388277,
+      "reps": 20000
+    },
+    {
+      "strategy": "uniform",
+      "metric": "mean_ratio",
+      "estimator": "mix_weighted_shrinkage",
+      "estimate": 1.0245308531048374,
+      "se": 0.0018542211076465359,
+      "reps": 20000
+    },
+    {
+      "strategy": "uniform",
+      "metric": "rmse",
+      "estimator": "mix_weighted_shrinkage",
+      "estimate": 0.0022999882937445922,
+      "se": 1.696540964009836e-05,
+      "reps": 20000
+    },
+    {
+      "strategy": "uniform",
+      "metric": "relative_rmse",
+      "estimator": "mix_weighted_shrinkage",
+      "estimate": 0.2633648475764638,
+      "se": 0.0018819737107827412,
+      "reps": 20000
+    },
+    {
+      "strategy": "uniform",
+      "metric": "frac_campaigns_with_zero_attempt_category",
+      "estimate": 0.0,
+      "se": 0.0,
+      "reps": 20000
+    },
+    {
+      "strategy": "uniform",
+      "metric": "mean_zero_attempt_categories",
+      "estimate": 0.0,
+      "se": 0.0,
+      "reps": 20000
+    },
+    {
+      "strategy": "uniform",
+      "metric": "mean_mix_share_with_zero_attempts",
+      "estimate": 0.0,
+      "se": 0.0,
+      "reps": 20000
+    },
+    {
+      "strategy": "uniform",
+      "metric": "mean_budget_share_on_three_worst",
+      "estimate": 0.09999999999999999,
+      "se": 9.813323202920407e-20,
+      "reps": 20000
+    },
+    {
+      "strategy": "uniform",
+      "metric": "median_fitted_prior_mean",
+      "estimate": 0.008365482385600807,
+      "se": 0.0,
+      "reps": 20000
+    },
+    {
+      "strategy": "uniform",
+      "metric": "median_fitted_prior_size",
+      "estimate": 12.959194353560855,
+      "se": 0.0,
+      "reps": 20000
+    },
+    {
+      "strategy": "proportional",
+      "metric": "mean_worst_found",
+      "ranking": "posterior_mean",
+      "estimate": 0.98125,
+      "se": 0.005347088127436477,
+      "reps": 20000
+    },
+    {
+      "strategy": "proportional",
+      "metric": "frac_at_least_two",
+      "ranking": "posterior_mean",
+      "estimate": 0.2404,
+      "se": 0.003021729395963034,
+      "reps": 20000
+    },
+    {
+      "strategy": "proportional",
+      "metric": "frac_all_three",
+      "ranking": "posterior_mean",
+      "estimate": 0.01815,
+      "se": 0.0009439668578246979,
+      "reps": 20000
+    },
+    {
+      "strategy": "proportional",
+      "metric": "mean_worst_found",
+      "ranking": "shrinkage_mean",
+      "estimate": 2.3282,
+      "se": 0.004490573043867912,
+      "reps": 20000
+    },
+    {
+      "strategy": "proportional",
+      "metric": "frac_at_least_two",
+      "ranking": "shrinkage_mean",
+      "estimate": 0.914,
+      "se": 0.0019825227665340923,
+      "reps": 20000
+    },
+    {
+      "strategy": "proportional",
+      "metric": "frac_all_three",
+      "ranking": "shrinkage_mean",
+      "estimate": 0.4169,
+      "se": 0.0034864490913196077,
+      "reps": 20000
+    },
+    {
+      "strategy": "proportional",
+      "metric": "median_ratio",
+      "estimator": "pooled",
+      "estimate": 0.9963340935270093,
+      "se": 0.001579394945886825,
+      "reps": 20000
+    },
+    {
+      "strategy": "proportional",
+      "metric": "mean_ratio",
+      "estimator": "pooled",
+      "estimate": 1.0000840485564,
+      "se": 0.0015053580901721174,
+      "reps": 20000
+    },
+    {
+      "strategy": "proportional",
+      "metric": "rmse",
+      "estimator": "pooled",
+      "estimate": 0.0017018173766249912,
+      "se": 9.998117156691774e-06,
+      "reps": 20000
+    },
+    {
+      "strategy": "proportional",
+      "metric": "relative_rmse",
+      "estimator": "pooled",
+      "estimate": 0.2128844770153829,
+      "se": 0.00128669633582487,
+      "reps": 20000
+    },
+    {
+      "strategy": "proportional",
+      "metric": "median_ratio",
+      "estimator": "mix_weighted",
+      "estimate": 0.9961681242265956,
+      "se": 0.0016127420754861732,
+      "reps": 20000
+    },
+    {
+      "strategy": "proportional",
+      "metric": "mean_ratio",
+      "estimator": "mix_weighted",
+      "estimate": 1.0000787434327496,
+      "se": 0.0015055629446308562,
+      "reps": 20000
+    },
+    {
+      "strategy": "proportional",
+      "metric": "rmse",
+      "estimator": "mix_weighted",
+      "estimate": 0.0017017062115932732,
+      "se": 9.996115728030724e-06,
+      "reps": 20000
+    },
+    {
+      "strategy": "proportional",
+      "metric": "relative_rmse",
+      "estimator": "mix_weighted",
+      "estimate": 0.21291344505610407,
+      "se": 0.0012880026411030772,
+      "reps": 20000
+    },
+    {
+      "strategy": "proportional",
+      "metric": "median_ratio",
+      "estimator": "mix_weighted_shrinkage",
+      "estimate": 0.995332686355054,
+      "se": 0.0017700270246475691,
+      "reps": 20000
+    },
+    {
+      "strategy": "proportional",
+      "metric": "mean_ratio",
+      "estimator": "mix_weighted_shrinkage",
+      "estimate": 0.9991422741985149,
+      "se": 0.0015051158343983187,
+      "reps": 20000
+    },
+    {
+      "strategy": "proportional",
+      "metric": "rmse",
+      "estimator": "mix_weighted_shrinkage",
+      "estimate": 0.0017003137802606254,
+      "se": 9.978755530294443e-06,
+      "reps": 20000
+    },
+    {
+      "strategy": "proportional",
+      "metric": "relative_rmse",
+      "estimator": "mix_weighted_shrinkage",
+      "estimate": 0.21285192932883298,
+      "se": 0.0012873212045949789,
+      "reps": 20000
+    },
+    {
+      "strategy": "proportional",
+      "metric": "frac_campaigns_with_zero_attempt_category",
+      "estimate": 0.13285,
+      "se": 0.0024000691430862107,
+      "reps": 20000
+    },
+    {
+      "strategy": "proportional",
+      "metric": "mean_zero_attempt_categories",
+      "estimate": 0.14215,
+      "se": 0.0026575405925592286,
+      "reps": 20000
+    },
+    {
+      "strategy": "proportional",
+      "metric": "mean_mix_share_with_zero_attempts",
+      "estimate": 1.1924357352248896e-05,
+      "se": 2.5853065620303393e-07,
+      "reps": 20000
+    },
+    {
+      "strategy": "proportional",
+      "metric": "mean_budget_share_on_three_worst",
+      "estimate": 0.09984625000000001,
+      "se": 0.00037916810120225495,
+      "reps": 20000
+    },
+    {
+      "strategy": "proportional",
+      "metric": "median_fitted_prior_mean",
+      "estimate": 0.008847617074509656,
+      "se": 0.00024106734445442438,
+      "reps": 20000
+    },
+    {
+      "strategy": "proportional",
+      "metric": "median_fitted_prior_size",
+      "estimate": 14.346740835903274,
+      "se": 8.881784197001252e-16,
+      "reps": 20000
+    },
+    {
+      "strategy": "thompson",
+      "metric": "mean_worst_found",
+      "ranking": "posterior_mean",
+      "estimate": 2.5867,
+      "se": 0.0037569750123020718,
+      "reps": 20000
+    },
+    {
+      "strategy": "thompson",
+      "metric": "frac_at_least_two",
+      "ranking": "posterior_mean",
+      "estimate": 0.9804,
+      "se": 0.0009802244855144663,
+      "reps": 20000
+    },
+    {
+      "strategy": "thompson",
+      "metric": "frac_all_three",
+      "ranking": "posterior_mean",
+      "estimate": 0.60645,
+      "se": 0.003454564600036999,
+      "reps": 20000
+    },
+    {
+      "strategy": "thompson",
+      "metric": "mean_worst_found",
+      "ranking": "shrinkage_mean",
+      "estimate": 2.58855,
+      "se": 0.0037514861798263193,
+      "reps": 20000
+    },
+    {
+      "strategy": "thompson",
+      "metric": "frac_at_least_two",
+      "ranking": "shrinkage_mean",
+      "estimate": 0.98075,
+      "se": 0.000971606440877065,
+      "reps": 20000
+    },
+    {
+      "strategy": "thompson",
+      "metric": "frac_all_three",
+      "ranking": "shrinkage_mean",
+      "estimate": 0.608,
+      "se": 0.003452158146695121,
+      "reps": 20000
+    },
+    {
+      "strategy": "thompson",
+      "metric": "median_ratio",
+      "estimator": "pooled",
+      "estimate": 4.432511951718869,
+      "se": 0.02302168691978368,
+      "reps": 20000
+    },
+    {
+      "strategy": "thompson",
+      "metric": "mean_ratio",
+      "estimator": "pooled",
+      "estimate": 5.2968625103319615,
+      "se": 0.02320150999432371,
+      "reps": 20000
+    },
+    {
+      "strategy": "thompson",
+      "metric": "rmse",
+      "estimator": "pooled",
+      "estimate": 0.03191245472773719,
+      "se": 7.715060762385537e-05,
+      "reps": 20000
+    },
+    {
+      "strategy": "thompson",
+      "metric": "relative_rmse",
+      "estimator": "pooled",
+      "estimate": 5.406356485005806,
+      "se": 0.037952498515381454,
+      "reps": 20000
+    },
+    {
+      "strategy": "thompson",
+      "metric": "median_ratio",
+      "estimator": "mix_weighted",
+      "estimate": 0.8679176376764488,
+      "se": 0.0017132669996587357,
+      "reps": 20000
+    },
+    {
+      "strategy": "thompson",
+      "metric": "mean_ratio",
+      "estimator": "mix_weighted",
+      "estimate": 0.8624135053490573,
+      "se": 0.0014804004718175633,
+      "reps": 20000
+    },
+    {
+      "strategy": "thompson",
+      "metric": "rmse",
+      "estimator": "mix_weighted",
+      "estimate": 0.0022279792439718563,
+      "se": 1.8653454829426745e-05,
+      "reps": 20000
+    },
+    {
+      "strategy": "thompson",
+      "metric": "relative_rmse",
+      "estimator": "mix_weighted",
+      "estimate": 0.2505185882602931,
+      "se": 0.0014456080272305894,
+      "reps": 20000
+    },
+    {
+      "strategy": "thompson",
+      "metric": "median_ratio",
+      "estimator": "mix_weighted_shrinkage",
+      "estimate": 1.0200011766180817,
+      "se": 0.0018181955690677043,
+      "reps": 20000
+    },
+    {
+      "strategy": "thompson",
+      "metric": "mean_ratio",
+      "estimator": "mix_weighted_shrinkage",
+      "estimate": 1.0375762121677694,
+      "se": 0.0018195911877694983,
+      "reps": 20000
+    },
+    {
+      "strategy": "thompson",
+      "metric": "rmse",
+      "estimator": "mix_weighted_shrinkage",
+      "estimate": 0.002009208334256805,
+      "se": 1.6914548961744898e-05,
+      "reps": 20000
+    },
+    {
+      "strategy": "thompson",
+      "metric": "relative_rmse",
+      "estimator": "mix_weighted_shrinkage",
+      "estimate": 0.2600517306632565,
+      "se": 0.0025299259732791926,
+      "reps": 20000
+    },
+    {
+      "strategy": "thompson",
+      "metric": "frac_campaigns_with_zero_attempt_category",
+      "estimate": 0.0,
+      "se": 0.0,
+      "reps": 20000
+    },
+    {
+      "strategy": "thompson",
+      "metric": "mean_zero_attempt_categories",
+      "estimate": 0.0,
+      "se": 0.0,
+      "reps": 20000
+    },
+    {
+      "strategy": "thompson",
+      "metric": "mean_mix_share_with_zero_attempts",
+      "estimate": 0.0,
+      "se": 0.0,
+      "reps": 20000
+    },
+    {
+      "strategy": "thompson",
+      "metric": "mean_budget_share_on_three_worst",
+      "estimate": 0.46390529999999996,
+      "se": 0.0005742322815512928,
+      "reps": 20000
+    },
+    {
+      "strategy": "thompson",
+      "metric": "median_fitted_prior_mean",
+      "estimate": 0.008847617074509656,
+      "se": 8.673617379884035e-19,
+      "reps": 20000
+    },
+    {
+      "strategy": "thompson",
+      "metric": "median_fitted_prior_size",
+      "estimate": 12.959194353560855,
+      "se": 0.0,
+      "reps": 20000
+    },
+    {
+      "strategy": "successive_halving",
+      "metric": "mean_worst_found",
+      "ranking": "posterior_mean",
+      "estimate": 2.07355,
+      "se": 0.005442747564424838,
+      "reps": 20000
+    },
+    {
+      "strategy": "successive_halving",
+      "metric": "frac_at_least_two",
+      "ranking": "posterior_mean",
+      "estimate": 0.78955,
+      "se": 0.0028824391229937338,
+      "reps": 20000
+    },
+    {
+      "strategy": "successive_halving",
+      "metric": "frac_all_three",
+      "ranking": "posterior_mean",
+      "estimate": 0.30985,
+      "se": 0.003269966897259888,
+      "reps": 20000
+    },
+    {
+      "strategy": "successive_halving",
+      "metric": "mean_worst_found",
+      "ranking": "shrinkage_mean",
+      "estimate": 2.4085,
+      "se": 0.004490812384167644,
+      "reps": 20000
+    },
+    {
+      "strategy": "successive_halving",
+      "metric": "frac_at_least_two",
+      "ranking": "shrinkage_mean",
+      "estimate": 0.92635,
+      "se": 0.0018470123030782405,
+      "reps": 20000
+    },
+    {
+      "strategy": "successive_halving",
+      "metric": "frac_all_three",
+      "ranking": "shrinkage_mean",
+      "estimate": 0.48575,
+      "se": 0.0035341861012926196,
+      "reps": 20000
+    },
+    {
+      "strategy": "successive_halving",
+      "metric": "mean_worst_found",
+      "ranking": "elimination_order",
+      "estimate": 2.39885,
+      "se": 0.004534805629583798,
+      "reps": 20000
+    },
+    {
+      "strategy": "successive_halving",
+      "metric": "frac_at_least_two",
+      "ranking": "elimination_order",
+      "estimate": 0.92285,
+      "se": 0.001886815274104471,
+      "reps": 20000
+    },
+    {
+      "strategy": "successive_halving",
+      "metric": "frac_all_three",
+      "ranking": "elimination_order",
+      "estimate": 0.4803,
+      "se": 0.003532876952425325,
+      "reps": 20000
+    },
+    {
+      "strategy": "successive_halving",
+      "metric": "median_ratio",
+      "estimator": "pooled",
+      "estimate": 3.9480032921690817,
+      "se": 0.02002061328245075,
+      "reps": 20000
+    },
+    {
+      "strategy": "successive_halving",
+      "metric": "mean_ratio",
+      "estimator": "pooled",
+      "estimate": 4.569177098190876,
+      "se": 0.01798342646773681,
+      "reps": 20000
+    },
+    {
+      "strategy": "successive_halving",
+      "metric": "rmse",
+      "estimator": "pooled",
+      "estimate": 0.02673171098116716,
+      "se": 6.344899279671632e-05,
+      "reps": 20000
+    },
+    {
+      "strategy": "successive_halving",
+      "metric": "relative_rmse",
+      "estimator": "pooled",
+      "estimate": 4.38255340013475,
+      "se": 0.027008663464512788,
+      "reps": 20000
+    },
+    {
+      "strategy": "successive_halving",
+      "metric": "median_ratio",
+      "estimator": "mix_weighted",
+      "estimate": 0.7895719312043189,
+      "se": 0.0020567665562724047,
+      "reps": 20000
+    },
+    {
+      "strategy": "successive_halving",
+      "metric": "mean_ratio",
+      "estimator": "mix_weighted",
+      "estimate": 0.7491184101464539,
+      "se": 0.0016545885450683102,
+      "reps": 20000
+    },
+    {
+      "strategy": "successive_halving",
+      "metric": "rmse",
+      "estimator": "mix_weighted",
+      "estimate": 0.003087684112066514,
+      "se": 2.5676293831470388e-05,
+      "reps": 20000
+    },
+    {
+      "strategy": "successive_halving",
+      "metric": "relative_rmse",
+      "estimator": "mix_weighted",
+      "estimate": 0.3430628215554912,
+      "se": 0.0017903530672716585,
+      "reps": 20000
+    },
+    {
+      "strategy": "successive_halving",
+      "metric": "median_ratio",
+      "estimator": "mix_weighted_shrinkage",
+      "estimate": 1.0708878494372205,
+      "se": 0.001999967664562008,
+      "reps": 20000
+    },
+    {
+      "strategy": "successive_halving",
+      "metric": "mean_ratio",
+      "estimator": "mix_weighted_shrinkage",
+      "estimate": 1.0712384700433772,
+      "se": 0.0022995018490267545,
+      "reps": 20000
+    },
+    {
+      "strategy": "successive_halving",
+      "metric": "rmse",
+      "estimator": "mix_weighted_shrinkage",
+      "estimate": 0.002627691088285366,
+      "se": 2.1577900562482412e-05,
+      "reps": 20000
+    },
+    {
+      "strategy": "successive_halving",
+      "metric": "relative_rmse",
+      "estimator": "mix_weighted_shrinkage",
+      "estimate": 0.3329020981894178,
+      "se": 0.002529053892369035,
+      "reps": 20000
+    },
+    {
+      "strategy": "successive_halving",
+      "metric": "frac_campaigns_with_zero_attempt_category",
+      "estimate": 0.0,
+      "se": 0.0,
+      "reps": 20000
+    },
+    {
+      "strategy": "successive_halving",
+      "metric": "mean_zero_attempt_categories",
+      "estimate": 0.0,
+      "se": 0.0,
+      "reps": 20000
+    },
+    {
+      "strategy": "successive_halving",
+      "metric": "mean_mix_share_with_zero_attempts",
+      "estimate": 0.0,
+      "se": 0.0,
+      "reps": 20000
+    },
+    {
+      "strategy": "successive_halving",
+      "metric": "mean_budget_share_on_three_worst",
+      "estimate": 0.4263246666666666,
+      "se": 0.0005742435247283121,
+      "reps": 20000
+    },
+    {
+      "strategy": "successive_halving",
+      "metric": "median_fitted_prior_mean",
+      "estimate": 0.008847617074509657,
+      "se": 0.0,
+      "reps": 20000
+    },
+    {
+      "strategy": "successive_halving",
+      "metric": "median_fitted_prior_size",
+      "estimate": 14.346740835903265,
+      "se": 0.0,
+      "reps": 20000
+    }
+  ],
+  "paired": [
+    {
+      "metric": "frac_at_least_two_thompson_minus_uniform",
+      "ranking": "posterior_mean",
+      "estimate": 0.0059,
+      "se": 0.0014259597357774176,
+      "reps": 20000
+    },
+    {
+      "metric": "frac_at_least_two_thompson_minus_uniform",
+      "ranking": "shrinkage_mean",
+      "estimate": 0.0069,
+      "se": 0.001425735296630059,
+      "reps": 20000
+    }
+  ],
+  "seconds": 163.2,
+  "summary": {
+    "reps": 20000,
+    "seed": 2026,
+    "rows": [
+      {
+        "strategy": "uniform",
+        "frac_at_least_two": 0.9745,
+        "median_ratio_pooled": 1.0594653975146398,
+        "median_ratio_mix_weighted": 0.9864346456441571,
+        "median_ratio_mix_weighted_shrinkage": 1.0049065315330845
+      },
+      {
+        "strategy": "proportional",
+        "frac_at_least_two": 0.2404,
+        "median_ratio_pooled": 0.9963340935270093,
+        "median_ratio_mix_weighted": 0.9961681242265956,
+        "median_ratio_mix_weighted_shrinkage": 0.995332686355054
+      },
+      {
+        "strategy": "thompson",
+        "frac_at_least_two": 0.9804,
+        "median_ratio_pooled": 4.432511951718869,
+        "median_ratio_mix_weighted": 0.8679176376764488,
+        "median_ratio_mix_weighted_shrinkage": 1.0200011766180817
+      },
+      {
+        "strategy": "successive_halving",
+        "frac_at_least_two": 0.78955,
+        "median_ratio_pooled": 3.9480032921690817,
+        "median_ratio_mix_weighted": 0.7895719312043189,
+        "median_ratio_mix_weighted_shrinkage": 1.0708878494372205
+      }
+    ]
+  }
+}
