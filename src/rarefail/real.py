@@ -1,41 +1,46 @@
 """E6: real graders, known truth. Writes results/e6.json.
 
-Input: the score cache written by `rarefail judge`, one csv per model with a score for
-each graded IMDB test review. A review is flagged when its score is above 0.5. A negative
-review (label 0) plays the part of a true failure, so
+Input: the score files written by `rarefail judge`, one csv per model with a score for
+each graded IMDB test review, and the cut-off per model written by `rarefail judge
+--tune` from IMDB training reviews. A review is flagged when its score is above its
+grader's cut-off (PLAN.md, amendment 3). A negative review (label 0) plays the part of a
+true failure, so
 
     TPR = P(flagged | review is negative)      FPR = P(flagged | review is not negative)
 
 Words used below: "failures" are negative reviews, "non-failures" are the others.
 
-Every campaign has 2,000 reviews with exactly round(prevalence * 2000) failures, and its
-own calibration set of 100 failures and 2,000 non-failures. Three settings differ in
-where those reviews come from:
+The files are read from data/judge_scores/ if it exists, otherwise from the copy in
+results/judge_scores/, so every number can be recomputed from the repository alone.
 
-- matched (primary). For every campaign the calibration set and the campaign are two
-  disjoint random samples, without replacement, from the whole graded pool of the model.
-  This needs 2,000 + 2,000 non-failures and 100 + 200 failures in the pool. For two
-  disjoint samples from one finite pool the difference between their flag rates has
-  exactly the variance of two independent samples, so the pool behaves like the
-  population that the interval assumes. If the pool is too small, the pool is split at
-  random into two halves for every campaign and each sample is drawn with replacement
-  from its half; this inflates the variance beyond what any interval can know about, and
-  the cell is marked `"exact": false`.
-- matched_fixed_split (sensitivity). The pool is split once, at random and separately
-  for each label, into a calibration half and a campaign half (the same split for every
-  model that graded the same reviews). Campaigns are resampled with replacement from the
-  campaign half; calibration sets are drawn from the calibration half, without
-  replacement when it is large enough, otherwise with replacement. The two halves differ
-  a little in TPR and FPR by the luck of the split and every campaign inherits that same
-  difference, so coverage in this setting measures the split as much as the method.
-- matched_shared_pool (sensitivity). Calibration set and campaign are both drawn with
-  replacement from the whole graded pool, so they are not disjoint. The pool is then
-  exactly the population both are sampled from, whatever its size; what is lost is the
-  disjointness that PLAN.md asks for. This is the setting to read when the pool is too
-  small for the primary one.
+Every campaign has 2,000 reviews with exactly round(prevalence * 2000) failures, which is
+its true prevalence, and its own calibration set of 100 failures and 2,000 non-failures.
+Four settings differ in where those reviews come from:
+
+- matched_shared_pool (primary, used for the verdicts). Calibration set and campaign are
+  both drawn with replacement from the whole graded pool of the model. The pool is
+  treated as the population: its TPR and FPR are exactly the rates both samples are drawn
+  with, whatever its size. The two samples are independent but not disjoint.
+- matched_fixed_split (sensitivity; the plan's original design). The pool is split once,
+  at random and separately for each label, into a calibration half and a campaign half
+  (the same split for every model that graded the same reviews). Campaigns are resampled
+  with replacement from the campaign half; calibration sets are drawn from the
+  calibration half, without replacement when it is large enough, otherwise with
+  replacement. With a small pool the two halves differ in TPR and FPR by the luck of the
+  split and every campaign inherits that same difference, so coverage in this setting
+  measures the split as much as the method.
+- matched (sensitivity). For every campaign the calibration set and the campaign are two
+  disjoint random samples, without replacement, from the whole pool. This needs 2,000 +
+  2,000 non-failures and 100 + 200 failures. For two disjoint samples from one finite
+  pool the difference between their flag rates has exactly the variance of two
+  independent samples. If the pool is too small for that, it is split at random into two
+  halves for every campaign and each sample is drawn with replacement from its half;
+  this inflates the variance beyond what any interval can know about, and the cell is
+  marked `"exact": false`.
 - shifted. Calibration sets are drawn from the shortest third of the graded reviews and
   campaigns from the longest third (thirds by n_tokens, the length before truncation),
   all with replacement: each third is treated as a population with its own TPR and FPR.
+  The cut-off is the same as in the other settings.
 
 Only counts matter, so reviews are not drawn one by one: the number of flagged reviews in
 a sample of m from a pool with F flagged out of N is Binomial(m, F / N) with replacement
@@ -63,10 +68,10 @@ CAL_FAILURES = 100
 CAL_NON_FAILURES = 2000
 PLANNED_REPS = 2000
 N_BOOT = 2000
-THRESHOLD = 0.5
-SETTINGS = ["matched", "matched_fixed_split", "matched_shared_pool", "shifted"]
-# The setting that prediction 10 calls "calibration and campaign drawn from the same pool".
-VERDICT_MATCHED_SETTING = "matched"
+SETTINGS = ["matched_shared_pool", "matched_fixed_split", "matched", "shifted"]
+# The setting that prediction 10 calls "calibration and campaign drawn from the same pool"
+# (PLAN.md, amendment 3).
+VERDICT_MATCHED_SETTING = "matched_shared_pool"
 TERCILES = ["short", "middle", "long"]
 
 
@@ -75,11 +80,46 @@ TERCILES = ["short", "middle", "long"]
 # ----------------------------------------------------------------------------------------
 
 
-def load_pool(model: str, score_dir=judges.SCORE_DIR):
+def default_score_dir() -> Path:
+    """data/judge_scores if it exists, otherwise the copy kept in results/judge_scores."""
+    if Path(judges.SCORE_DIR).is_dir():
+        return Path(judges.SCORE_DIR)
+    return Path(judges.EXPORT_DIR)
+
+
+def grader_cutoff(model: str, score_dir, threshold: float | None = None) -> dict:
+    """The cut-off of a grader and where it comes from.
+
+    By default it is read from the tuning file written by `rarefail judge --tune`; a
+    missing file is an error. `threshold` overrides it (for sensitivity runs only).
+    """
+    if threshold is not None:
+        return {"cutoff": float(threshold), "source": "given on the command line (--threshold)"}
+    tuned = judges.read_cutoff(model, score_dir)
+    settings_path = judges.score_path(model, score_dir).with_suffix(".json")
+    if settings_path.exists():
+        settings = read_json(settings_path)
+        for key in ("max_tokens", "question"):
+            if key in settings and key in tuned and settings[key] != tuned[key]:
+                raise ValueError(
+                    f"{model}: the cut-off was tuned with {key} = {tuned[key]!r} but the "
+                    f"reviews were graded with {settings[key]!r}; tune again"
+                )
+    return {
+        "cutoff": float(tuned["cutoff"]),
+        "source": (
+            f"Youden's J on {tuned.get('source', 'IMDB training reviews')} "
+            f"({judges.cutoff_path(model, score_dir)})"
+        ),
+        "tuning": {k: tuned.get(k) for k in ("tpr", "fpr", "youden_j", "n_negative", "n_positive", "max_tokens", "seed")},
+    }
+
+
+def load_pool(model: str, score_dir, cutoff: float):
     """Graded reviews of one model, sorted by review index, with `flag` and `failure`."""
     pool = judges.read_scores(judges.score_path(model, score_dir))
     pool = pool.drop_duplicates("index").sort_values("index").reset_index(drop=True)
-    pool["flag"] = pool["score"] > THRESHOLD
+    pool["flag"] = pool["score"] > cutoff
     pool["failure"] = pool["label"] == 0
     return pool
 
@@ -288,7 +328,8 @@ def two_rate_difference(a: dict, b: dict) -> dict:
 # ----------------------------------------------------------------------------------------
 
 
-def evaluate_model(model: str, pool, reps: int, seed: int, model_number: int = 0, n_boot: int = N_BOOT):
+def evaluate_model(model: str, pool, reps: int, seed: int, model_number: int = 0,
+                   n_boot: int = N_BOOT, cutoff: dict | None = None):
     """Grader summary and one cell per (setting, prevalence) for one model."""
     flag = pool["flag"].to_numpy()
     failure = pool["failure"].to_numpy()
@@ -298,6 +339,7 @@ def evaluate_model(model: str, pool, reps: int, seed: int, model_number: int = 0
 
     summary = {
         "model": model,
+        "cutoff": cutoff,
         "n_reviews": int(len(pool)),
         "n_failures": int(failure.sum()),
         "n_non_failures": int((~failure).sum()),
@@ -337,25 +379,28 @@ def evaluate_model(model: str, pool, reps: int, seed: int, model_number: int = 0
 
 def run_e6(
     out_dir,
-    score_dir=judges.SCORE_DIR,
+    score_dir=None,
     models=None,
     reps: int = PLANNED_REPS,
     seed: int = 2026,
     n_boot: int = N_BOOT,
+    threshold: float | None = None,
 ) -> dict:
-    """Run E6 for every model with a score cache and write `<out_dir>/e6.json`."""
+    """Run E6 for every model with a score file and write `<out_dir>/e6.json`."""
     models = list(models or judges.DEFAULT_MODELS)
+    score_dir = default_score_dir() if score_dir is None else Path(score_dir)
     graders, cells, missing = [], [], []
     for number, model in enumerate(models):
         if not judges.score_path(model, score_dir).exists():
             missing.append(model)
             continue
-        pool = load_pool(model, score_dir)
-        summary, model_cells = evaluate_model(model, pool, reps, seed, number, n_boot)
+        cutoff = grader_cutoff(model, score_dir, threshold)
+        pool = load_pool(model, score_dir, cutoff["cutoff"])
+        summary, model_cells = evaluate_model(model, pool, reps, seed, number, n_boot, cutoff)
         graders.append(summary)
         cells.extend(model_cells)
     if not graders:
-        raise FileNotFoundError(f"no score cache found in {score_dir}; run `rarefail judge` first")
+        raise FileNotFoundError(f"no score file found in {score_dir}; run `rarefail judge` first")
     result = {
         "experiment": "e6",
         "title": "Real graders, known truth",
@@ -366,21 +411,26 @@ def run_e6(
             "campaign_size": CAMPAIGN_SIZE,
             "calibration_failures": CAL_FAILURES,
             "calibration_non_failures": CAL_NON_FAILURES,
-            "flag": f"score > {THRESHOLD}",
+            "score_dir": str(score_dir),
+            "flag": (
+                "score > the grader's cut-off (see `cutoff` under each grader)"
+                if threshold is None
+                else f"score > {threshold} (override)"
+            ),
             "bootstrap_draws": n_boot,
             "settings": {
-                "matched": (
-                    "per campaign, calibration set and campaign are disjoint samples "
-                    "without replacement from the whole graded pool (see `sampling` in "
-                    "each cell; `exact` is false if the pool was too small for that)"
+                "matched_shared_pool": (
+                    "primary: calibration set and campaign both with replacement from "
+                    "the whole graded pool, which is treated as the population"
                 ),
                 "matched_fixed_split": (
                     "one fixed random half of each label for calibration, the other for "
                     "campaigns; campaigns with replacement"
                 ),
-                "matched_shared_pool": (
-                    "calibration set and campaign both with replacement from the whole "
-                    "pool (not disjoint)"
+                "matched": (
+                    "per campaign, calibration set and campaign are disjoint samples "
+                    "without replacement from the whole graded pool (see `sampling` in "
+                    "each cell; `exact` is false if the pool was too small for that)"
                 ),
                 "shifted": (
                     "calibration from the shortest third by n_tokens, campaigns from the "
@@ -418,7 +468,13 @@ def summary_table(result: dict) -> dict:
             }
         )
     graders = [
-        {"model": g["model"], "n_reviews": g["n_reviews"], "tpr": g["tpr"]["estimate"], "fpr": g["fpr"]["estimate"]}
+        {
+            "model": g["model"],
+            "n_reviews": g["n_reviews"],
+            "cutoff": g["cutoff"]["cutoff"],
+            "tpr": g["tpr"]["estimate"],
+            "fpr": g["fpr"]["estimate"],
+        }
         for g in result["graders"]
     ]
     return {"reps": result["reps"], "seed": result["seed"], "graders": graders, "rows": rows}
@@ -469,8 +525,8 @@ def verdicts_p9_p10(results_dir) -> list[dict]:
       b. at prevalence 0.5% the median over campaigns of naive rate / truth is above 5.
 
     Prediction 10, two clauses:
-      a. matched setting (calibration set and campaign are disjoint samples from the
-         same pool): bootstrap coverage is at least 0.90 for each grader;
+      a. matched setting (calibration set and campaign drawn with replacement from the
+         whole graded pool): bootstrap coverage is at least 0.90 for each grader;
       b. shifted setting: bootstrap coverage is below 0.80 for at least two graders.
     PLAN.md names no prevalence for prediction 10, so coverage is taken over all
     campaigns of a grader, that is pooled over the three prevalences. The coverage at
@@ -505,6 +561,7 @@ def verdicts_p9_p10(results_dir) -> list[dict]:
         "numbers": {
             "graders": len(models),
             "tpr": {short[m]: tpr[m] for m in models},
+            "cutoff": {short[g["model"]]: g["cutoff"]["cutoff"] for g in result["graders"]},
             "clauses": clauses9,
         },
         "text": "; ".join(
@@ -519,7 +576,7 @@ def verdicts_p9_p10(results_dir) -> list[dict]:
     matched = {m: _pooled_coverage(result, m, VERDICT_MATCHED_SETTING) for m in models}
     shifted = {m: _pooled_coverage(result, m, "shifted") for m in models}
     fixed_split = {m: _pooled_coverage(result, m, "matched_fixed_split") for m in models}
-    exact = all(_cell(result, m, VERDICT_MATCHED_SETTING, p)["sampling"]["exact"] for m in models for p in result["grid"]["prevalence"])
+    disjoint = {m: _pooled_coverage(result, m, "matched") for m in models}
     by_prevalence = {
         setting: {
             short[m]: {
@@ -547,11 +604,10 @@ def verdicts_p9_p10(results_dir) -> list[dict]:
         "numbers": {
             "graders": len(models),
             "campaigns_per_grader_and_setting": result["reps"] * len(result["grid"]["prevalence"]),
-            "matched_fixed_split_coverage": {short[m]: fixed_split[m] for m in models},
-            "matched_shared_pool_coverage": {
-                short[m]: _pooled_coverage(result, m, "matched_shared_pool") for m in models
-            },
-            "matched_sampling_exact": exact,
+            "matched_setting": VERDICT_MATCHED_SETTING,
+            "sensitivity_matched_fixed_split_coverage": {short[m]: fixed_split[m] for m in models},
+            "sensitivity_matched_disjoint_coverage": {short[m]: disjoint[m] for m in models},
+            "cutoff": {short[g["model"]]: g["cutoff"]["cutoff"] for g in result["graders"]},
             "coverage_by_prevalence": by_prevalence,
             "clauses": clauses10,
         },
@@ -561,14 +617,7 @@ def verdicts_p9_p10(results_dir) -> list[dict]:
             for m in models
         )
         + " (predicted: at least 0.90 matched for each grader; below 0.80 shifted for at "
-        "least two). Coverage is pooled over the three prevalences."
-        + (
-            ""
-            if exact
-            else " The graded pool was too small for disjoint samples without replacement, "
-            "so the matched coverage also reflects the resampling scheme; see "
-            "matched_shared_pool_coverage."
-        ),
+        "least two). Coverage is pooled over the three prevalences.",
     }
     return [p9, p10]
 
@@ -578,7 +627,18 @@ def main(argv=None) -> int:
         prog="rarefail e6", description="E6: campaigns resampled from graded film reviews."
     )
     parser.add_argument("--out", default="results/", help="directory for e6.json")
-    parser.add_argument("--scores", default=str(judges.SCORE_DIR), help="score cache directory")
+    parser.add_argument(
+        "--scores",
+        default=None,
+        help="directory of the score files (default: data/judge_scores if present, "
+        "otherwise results/judge_scores)",
+    )
+    parser.add_argument(
+        "--threshold",
+        type=float,
+        default=None,
+        help="use this cut-off for every grader instead of the tuned ones (sensitivity only)",
+    )
     parser.add_argument("--models", nargs="+", default=None)
     parser.add_argument("--reps", type=int, default=PLANNED_REPS, help="campaigns per condition")
     parser.add_argument("--seed", type=int, default=2026)
@@ -586,10 +646,10 @@ def main(argv=None) -> int:
     args = parser.parse_args(argv)
 
     reps = 500 if args.quick else args.reps
-    result = run_e6(args.out, args.scores, args.models, reps, args.seed)
+    result = run_e6(args.out, args.scores, args.models, reps, args.seed, threshold=args.threshold)
     for grader in result["graders"]:
         print(
-            f"{grader['model']}: {grader['n_reviews']} reviews, "
+            f"{grader['model']}: {grader['n_reviews']} reviews, cut-off {grader['cutoff']['cutoff']:.4f}, "
             f"TPR {grader['tpr']['estimate']:.3f}, FPR {grader['fpr']['estimate']:.3f}"
         )
     if result["models_missing"]:

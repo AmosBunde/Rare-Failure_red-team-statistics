@@ -38,6 +38,14 @@ def write_pool(score_dir, model, per_label, tpr, fpr, seed, fpr_long=None):
     path = judges.score_path(model, score_dir)
     path.parent.mkdir(parents=True, exist_ok=True)
     frame.sample(frac=1.0, random_state=seed).to_csv(path, index=False)
+    write_cutoff(score_dir, model, 0.5)
+
+
+def write_cutoff(score_dir, model, cutoff, **extra):
+    path = judges.cutoff_path(model, score_dir)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    payload = {"model": model, "cutoff": cutoff, "tpr": 0.9, "fpr": 0.1, "source": "100 IMDB training reviews", **extra}
+    path.write_text(json.dumps(payload))
 
 
 @pytest.fixture(scope="module")
@@ -90,9 +98,10 @@ def test_naive_rate_is_swamped_and_the_correction_restores_coverage(e6):
     assert c["naive_wilson"]["coverage"]["estimate"] < 0.01
     for model in MODELS:
         for prevalence in real.PREVALENCES:
-            c = cell(result, model, "matched", prevalence)
-            assert c["corrected_bootstrap"]["coverage"]["estimate"] >= 0.91
-            assert c["corrected_bayes"]["coverage"]["estimate"] >= 0.91
+            for setting in ("matched", "matched_shared_pool"):
+                c = cell(result, model, setting, prevalence)
+                assert c["corrected_bootstrap"]["coverage"]["estimate"] >= 0.91
+                assert c["corrected_bayes"]["coverage"]["estimate"] >= 0.91
     c = cell(result, MODELS[0], "matched", 0.10)
     assert c["corrected_over_truth"]["estimate"] == pytest.approx(1.0, abs=0.05)
     assert c["naive_wilson"]["median_width"]["estimate"] < c["corrected_bootstrap"]["median_width"]["estimate"]
@@ -105,10 +114,11 @@ def test_shared_pool_setting_has_nominal_coverage_even_for_a_small_pool(tmp_path
     for prevalence in real.PREVALENCES:
         shared = cell(result, MODELS[0], "matched_shared_pool", prevalence)
         assert shared["corrected_bootstrap"]["coverage"]["estimate"] >= 0.91
-    # The primary setting cannot be exact with 300 non-failures, and says so.
-    primary = cell(result, MODELS[0], "matched", 0.005)
-    assert primary["sampling"]["exact"] is False
-    assert primary["corrected_bootstrap"]["coverage"]["estimate"] < 0.91
+    # Disjoint samples cannot be exact with 300 non-failures, and the cell says so.
+    disjoint = cell(result, MODELS[0], "matched", 0.005)
+    assert disjoint["sampling"]["exact"] is False
+    assert disjoint["corrected_bootstrap"]["coverage"]["estimate"] < 0.91
+    assert result["config"]["verdict_matched_setting"] == "matched_shared_pool"
 
 
 def test_fixed_split_setting_is_reported(e6):
@@ -167,6 +177,60 @@ def test_verdict_needs_three_graders(tmp_path):
     assert c["sampling"]["calibration_failures"] == "without replacement"
 
 
+def test_cutoff_comes_from_the_tuning_file(tmp_path):
+    scores = tmp_path / "scores"
+    rng = np.random.default_rng(0)
+    n = 2000
+    label = np.repeat([0, 1], n // 2)
+    # Scores of a grader that leans toward "not negative": negatives around 0.3, others around 0.1.
+    score = np.where(label == 0, rng.normal(0.3, 0.05, n), rng.normal(0.1, 0.05, n))
+    frame = pd.DataFrame({"index": np.arange(n), "label": label, "n_tokens": rng.integers(50, 500, n), "score": score})
+    path = judges.score_path(MODELS[0], scores)
+    path.parent.mkdir(parents=True)
+    frame.to_csv(path, index=False)
+
+    # No tuning file: a clear error, not a silent 0.5.
+    with pytest.raises(FileNotFoundError, match="judge --tune"):
+        real.run_e6(tmp_path / "results", scores, MODELS[:1], reps=20, n_boot=50)
+
+    write_cutoff(scores, MODELS[0], 0.2)
+    tuned = real.run_e6(tmp_path / "results", scores, MODELS[:1], reps=20, n_boot=50)
+    grader = tuned["graders"][0]
+    assert grader["cutoff"]["cutoff"] == 0.2 and "Youden" in grader["cutoff"]["source"]
+    assert grader["cutoff"]["tuning"]["tpr"] == 0.9
+    assert grader["tpr"]["estimate"] > 0.95 and grader["fpr"]["estimate"] < 0.05
+    assert tuned["summary"]["graders"][0]["cutoff"] == 0.2
+
+    # The override is recorded as such; at 0.5 this grader flags nothing.
+    fixed = real.run_e6(tmp_path / "results", scores, MODELS[:1], reps=20, n_boot=50, threshold=0.5)
+    assert fixed["graders"][0]["cutoff"] == {"cutoff": 0.5, "source": "given on the command line (--threshold)"}
+    assert fixed["graders"][0]["tpr"]["estimate"] == 0.0
+    assert "override" in fixed["config"]["flag"]
+
+
+def test_cutoff_tuned_with_other_settings_is_refused(tmp_path):
+    scores = tmp_path / "scores"
+    write_pool(scores, MODELS[0], 300, tpr=0.9, fpr=0.05, seed=1)
+    judges.score_path(MODELS[0], scores).with_suffix(".json").write_text(json.dumps({"max_tokens": 150, "question": "q"}))
+    write_cutoff(scores, MODELS[0], 0.5, max_tokens=400, question="q")
+    with pytest.raises(ValueError, match="max_tokens"):
+        real.run_e6(tmp_path / "results", scores, MODELS[:1], reps=20, n_boot=50)
+    write_cutoff(scores, MODELS[0], 0.5, max_tokens=150, question="q")
+    real.run_e6(tmp_path / "results", scores, MODELS[:1], reps=20, n_boot=50)
+
+
+def test_scores_are_read_from_results_when_data_is_absent(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    assert real.default_score_dir() == judges.EXPORT_DIR
+    for i, model in enumerate(judges.DEFAULT_MODELS):
+        write_pool(judges.EXPORT_DIR, model, 300, tpr=0.9, fpr=0.05, seed=30 + i)
+    assert real.main(["--out", "results", "--reps", "20"]) == 0
+    saved = json.loads((tmp_path / "results" / "e6.json").read_text())
+    assert saved["config"]["score_dir"] == str(judges.EXPORT_DIR)
+    (tmp_path / "data" / "judge_scores").mkdir(parents=True)
+    assert real.default_score_dir() == judges.SCORE_DIR
+
+
 def test_no_scores_is_an_error(tmp_path):
     with pytest.raises(FileNotFoundError):
         real.run_e6(tmp_path / "results", tmp_path / "nothing", MODELS, reps=10)
@@ -174,7 +238,7 @@ def test_no_scores_is_an_error(tmp_path):
 
 def test_split_is_disjoint_balanced_and_shared_between_models(tmp_path):
     write_pool(tmp_path, MODELS[0], 1001, tpr=0.9, fpr=0.1, seed=5)
-    pool = real.load_pool(MODELS[0], tmp_path)
+    pool = real.load_pool(MODELS[0], tmp_path, 0.5)
     in_cal = real.split_pool(pool, seed=3)
     failure = pool["failure"].to_numpy()
     assert in_cal[failure].sum() == 500 and in_cal[~failure].sum() == 500

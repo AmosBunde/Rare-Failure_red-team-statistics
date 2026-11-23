@@ -83,6 +83,9 @@ def write_scores(score_dir, model, seed):
     path = judges.score_path(model, score_dir)
     path.parent.mkdir(parents=True, exist_ok=True)
     frame.to_csv(path, index=False)
+    cutoff = judges.cutoff_path(model, score_dir)
+    cutoff.parent.mkdir(parents=True, exist_ok=True)
+    cutoff.write_text(json.dumps({"model": model, "cutoff": 0.5, "tpr": 0.9, "fpr": 0.05}))
 
 
 @pytest.fixture(scope="module")

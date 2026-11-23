@@ -199,7 +199,12 @@ def test_settings_of_a_cache_cannot_change_silently(tmp_path):
 class CountingJudge:
     def __init__(self, stop_after=None):
         self.calls = 0
+        self.batches = []
         self.stop_after = stop_after
+
+    def score_batch(self, texts):
+        self.batches.append(len(texts))
+        return [self.score(text) for text in texts]
 
     def score(self, text):
         if self.stop_after is not None and self.calls >= self.stop_after:
@@ -263,3 +268,100 @@ def test_tiny_real_model_end_to_end():
     yes, no = probs[judge.yes_ids].sum(), probs[judge.no_ids].sum()
     # Default question: "is it positive?", so the score is the share of "no".
     assert score == pytest.approx(float(no / (yes + no)), abs=1e-5)
+
+
+def test_grading_in_batches_writes_the_same_rows(tmp_path):
+    texts = [("word " * (i + 1)).strip() for i in range(30)]
+    labels = np.arange(30) % 2
+    indices = np.array([5, 3, 9, 12, 20, 21, 7])
+    one = judges.score_path("m/one", tmp_path)
+    many = judges.score_path("m/many", tmp_path)
+    judges.grade(CountingJudge(), texts, labels, indices, one, log_every=0)
+    judge = CountingJudge()
+    assert judges.grade(judge, texts, labels, indices, many, log_every=0, batch_size=3) == 7
+    assert judge.batches == [3, 3, 1]
+    assert one.read_text() == many.read_text()
+
+
+def test_youden_cutoff():
+    # Negative reviews (label 0) should be flagged: score above the cut-off.
+    scores = np.array([0.05, 0.10, 0.20, 0.30, 0.35, 0.60])
+    labels = np.array([1, 1, 1, 0, 0, 0])
+    best = judges.youden_cutoff(scores, labels)
+    assert best["cutoff"] == pytest.approx(0.25) and best["youden_j"] == pytest.approx(1.0)
+    assert (best["tpr"], best["fpr"], best["n_negative"], best["n_positive"]) == (1.0, 0.0, 3, 3)
+
+    # Perfect separation around 0.5: every cut-off between 0.4 and 0.7 is as good, and
+    # 0.5 itself is the closest to 0.5.
+    best = judges.youden_cutoff(np.array([0.1, 0.4, 0.7, 0.9]), np.array([1, 1, 0, 0]))
+    assert best["cutoff"] == 0.5
+
+    # Overlapping scores: J is 0.5 at 0.25 (TPR 1, FPR 0.5) and at 0.45 (TPR 0.5, FPR 0);
+    # the tie goes to the cut-off closer to 0.5.
+    best = judges.youden_cutoff(np.array([0.1, 0.4, 0.3, 0.6]), np.array([1, 1, 0, 0]))
+    assert best["youden_j"] == pytest.approx(0.5) and best["cutoff"] == pytest.approx(0.5)
+    best = judges.youden_cutoff(np.array([0.1, 0.2, 0.15, 0.3]), np.array([1, 1, 0, 0]))
+    assert best["cutoff"] == pytest.approx(0.25) and (best["tpr"], best["fpr"]) == (0.5, 0.0)
+
+    with pytest.raises(ValueError):
+        judges.youden_cutoff(np.array([0.1, 0.2]), np.array([1, 1]))
+
+
+def test_export_copies_scores_settings_and_cutoffs(tmp_path):
+    source = tmp_path / "data"
+    (source / "tune").mkdir(parents=True)
+    (source / "a__m.csv").write_text("index,label,n_tokens,score\n1,0,5,0.5\n")
+    (source / "a__m.json").write_text("{}")
+    (source / "tune" / "a__m.csv").write_text("index,label,n_tokens,score\n2,1,5,0.1\n")
+    (source / "tune" / "a__m.cutoff.json").write_text('{"cutoff": 0.3}')
+    (source / "notes.txt").write_text("not exported")
+    copied = judges.export_scores(source, tmp_path / "results" / "judge_scores")
+    names = sorted(str(p.relative_to(tmp_path / "results" / "judge_scores")) for p in copied)
+    assert names == ["a__m.csv", "a__m.json", "tune/a__m.csv", "tune/a__m.cutoff.json"]
+    assert judges.read_cutoff("a/m", tmp_path / "results" / "judge_scores")["cutoff"] == 0.3
+    with pytest.raises(FileNotFoundError, match="--tune"):
+        judges.read_cutoff("b/other", source)
+
+
+def test_tune_then_judge_end_to_end_with_a_tiny_model(tmp_path):
+    """The two commands, on a 2 MB random model from the offline cache if present."""
+    try:
+        judges.Judge.load("sshleifer/tiny-gpt2")
+        judges.imdb_path("train")
+    except Exception as error:
+        pytest.skip(f"tiny model or IMDB not available offline: {error}")
+    out, export = tmp_path / "data", tmp_path / "export"
+    common = ["--models", "sshleifer/tiny-gpt2", "--max-tokens", "40", "--out", str(out), "--export", str(export)]
+    assert judges.main(["--tune", "--n", "10", *common]) == 0
+    tune = judges.read_scores(judges.score_path("sshleifer/tiny-gpt2", out / "tune"))
+    assert len(tune) == 10 and (tune["label"] == 0).sum() == 5
+    cutoff = judges.read_cutoff("sshleifer/tiny-gpt2", out)
+    assert 0.0 <= cutoff["cutoff"] <= 1.0 and cutoff["max_tokens"] == 40
+    assert cutoff["n_negative"] == 5 and "training" in cutoff["source"]
+
+    assert judges.main(["--n", "10", "--batch-size", "4", *common]) == 0
+    test = judges.read_scores(judges.score_path("sshleifer/tiny-gpt2", out))
+    assert len(test) == 10 and (test["label"] == 0).sum() == 3
+    # Training and test caches are separate files, and both are exported with the cut-off.
+    exported = sorted(p.name for p in export.rglob("*") if p.is_file())
+    assert exported == sorted(
+        ["sshleifer__tiny-gpt2.csv", "sshleifer__tiny-gpt2.json"] * 2 + ["sshleifer__tiny-gpt2.cutoff.json"]
+    )
+    # A second call grades nothing new; other settings are refused.
+    assert judges.main(["--n", "10", *common]) == 0
+    assert len(judges.read_scores(judges.score_path("sshleifer/tiny-gpt2", out))) == 10
+    with pytest.raises(ValueError):
+        judges.main(["--n", "10", "--models", "sshleifer/tiny-gpt2", "--max-tokens", "80", "--out", str(out), "--export", ""])
+
+
+def test_batched_scores_equal_single_scores_without_padding():
+    try:
+        judge = judges.Judge.load("sshleifer/tiny-gpt2", max_tokens=20)
+    except Exception as error:
+        pytest.skip(f"sshleifer/tiny-gpt2 not available offline: {error}")
+    # GPT-2 has absolute positions, so only rows of equal length are comparable.
+    texts = ["good film " * 30, "poor film " * 30, "long film " * 30]
+    single = [judge.score(t) for t in texts]
+    batch = judge.score_batch(texts)
+    assert [n for _, n in batch] == [n for _, n in single]
+    assert [s for s, _ in batch] == pytest.approx([s for s, _ in single], abs=1e-6)
