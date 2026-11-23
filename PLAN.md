@@ -137,4 +137,7 @@ reviews (shortest third) and used on long ones (longest third).
 
 ## Amendments
 
-None yet.
+**1. 24 November 2026, before the full run.** Two details the plan left open, fixed now.
+E3 uses true rates of 0.1%, 0.5% and 2% (the plan named only the 2% of prediction 6).
+E2 uses 20,000 campaigns per cell with 1,000 bootstrap draws and 1,000 posterior draws per
+campaign; the plan fixed the number of campaigns but not the number of draws.
