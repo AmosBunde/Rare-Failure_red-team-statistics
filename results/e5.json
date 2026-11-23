@@ -1,0 +1,523 @@
+{
+  "experiment": "e5",
+  "description": "Stopping rules for claiming the failure rate is below the limit.",
+  "seed": 2026,
+  "reps": 20000,
+  "level": 0.975,
+  "grid": {
+    "rate": [
+      0.002,
+      0.005,
+      0.01,
+      0.02
+    ],
+    "rule": [
+      "naive_peeking",
+      "bonferroni",
+      "sprt",
+      "fixed_size"
+    ]
+  },
+  "settings": {
+    "limit": 0.01,
+    "look_sizes": [
+      100,
+      200,
+      300,
+      400,
+      500,
+      600,
+      700,
+      800,
+      900,
+      1000,
+      1100,
+      1200,
+      1300,
+      1400,
+      1500,
+      1600,
+      1700,
+      1800,
+      1900,
+      2000,
+      2100,
+      2200,
+      2300,
+      2400,
+      2500,
+      2600,
+      2700,
+      2800,
+      2900,
+      3000
+    ],
+    "looks": 30,
+    "alpha_one_sided": 0.025,
+    "naive_peeking": {
+      "bound": "one-sided 97.5% Clopper-Pearson upper bound below the limit at any look",
+      "largest_failure_count_allowing_a_claim_at_each_look": [
+        -1,
+        -1,
+        -1,
+        0,
+        0,
+        1,
+        1,
+        2,
+        3,
+        3,
+        4,
+        5,
+        5,
+        6,
+        7,
+        8,
+        8,
+        9,
+        10,
+        11,
+        12,
+        12,
+        13,
+        14,
+        15,
+        16,
+        16,
+        17,
+        18,
+        19
+      ]
+    },
+    "bonferroni": {
+      "per_look_alpha": 0.0008333333333333334,
+      "largest_failure_count_allowing_a_claim_at_each_look": [
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        0,
+        0,
+        1,
+        1,
+        2,
+        2,
+        3,
+        4,
+        4,
+        5,
+        5,
+        6,
+        7,
+        7,
+        8,
+        9,
+        9,
+        10,
+        11,
+        11,
+        12,
+        13,
+        13
+      ]
+    },
+    "sprt": {
+      "p0": 0.01,
+      "p1": 0.005,
+      "alpha": 0.025,
+      "beta": 0.2,
+      "claim_safe_when_log_likelihood_ratio_at_least": 3.4657359027997265,
+      "stop_without_claim_when_log_likelihood_ratio_at_most": -1.5841201044498103,
+      "truncation": "no safe claim if neither boundary is crossed by the last look"
+    },
+    "fixed_size": {
+      "attempts": 3000,
+      "largest_failure_count_allowing_a_claim": 19
+    }
+  },
+  "cells": [
+    {
+      "rate": 0.002,
+      "limit": 0.01,
+      "safe_claim_is": "correct",
+      "rules": {
+        "naive_peeking": {
+          "safe_claim": {
+            "estimate": 1.0,
+            "se": 0.0,
+            "reps": 20000
+          },
+          "attempts_used_mean": {
+            "estimate": 623.57,
+            "se": 1.9483871703612403,
+            "reps": 20000
+          },
+          "attempts_used_median": {
+            "estimate": 600.0,
+            "se": 0.0,
+            "reps": 20000
+          },
+          "stopped_before_last_look": {
+            "estimate": 1.0,
+            "se": 0.0,
+            "reps": 20000
+          }
+        },
+        "bonferroni": {
+          "safe_claim": {
+            "estimate": 0.9978,
+            "se": 0.0003312974494317742,
+            "reps": 20000
+          },
+          "attempts_used_mean": {
+            "estimate": 1265.81,
+            "se": 2.9206212860339873,
+            "reps": 20000
+          },
+          "attempts_used_median": {
+            "estimate": 1200.0,
+            "se": 0.0,
+            "reps": 20000
+          },
+          "stopped_before_last_look": {
+            "estimate": 0.9978,
+            "se": 0.0003312974494317742,
+            "reps": 20000
+          }
+        },
+        "sprt": {
+          "safe_claim": {
+            "estimate": 0.99765,
+            "se": 0.00034237972340662667,
+            "reps": 20000
+          },
+          "attempts_used_mean": {
+            "estimate": 1013.645,
+            "se": 2.02465321963614,
+            "reps": 20000
+          },
+          "attempts_used_median": {
+            "estimate": 1000.0,
+            "se": 0.0,
+            "reps": 20000
+          },
+          "stopped_before_last_look": {
+            "estimate": 0.9999,
+            "se": 7.070714249635216e-05,
+            "reps": 20000
+          }
+        },
+        "fixed_size": {
+          "safe_claim": {
+            "estimate": 1.0,
+            "se": 0.0,
+            "reps": 20000
+          },
+          "attempts_used_mean": {
+            "estimate": 3000.0,
+            "se": 0.0,
+            "reps": 20000
+          },
+          "attempts_used_median": {
+            "estimate": 3000.0,
+            "se": 0.0,
+            "reps": 20000
+          },
+          "stopped_before_last_look": {
+            "estimate": 0.0,
+            "se": 0.0,
+            "reps": 20000
+          }
+        }
+      }
+    },
+    {
+      "rate": 0.005,
+      "limit": 0.01,
+      "safe_claim_is": "correct",
+      "rules": {
+        "naive_peeking": {
+          "safe_claim": {
+            "estimate": 0.9203,
+            "se": 0.0019150445164538602,
+            "reps": 20000
+          },
+          "attempts_used_mean": {
+            "estimate": 1419.44,
+            "se": 5.810425317661228,
+            "reps": 20000
+          },
+          "attempts_used_median": {
+            "estimate": 1200.0,
+            "se": 0.0,
+            "reps": 20000
+          },
+          "stopped_before_last_look": {
+            "estimate": 0.9067,
+            "se": 0.002056636939277325,
+            "reps": 20000
+          }
+        },
+        "bonferroni": {
+          "safe_claim": {
+            "estimate": 0.4732,
+            "se": 0.0035304515291956634,
+            "reps": 20000
+          },
+          "attempts_used_mean": {
+            "estimate": 2514.375,
+            "se": 4.652856694818907,
+            "reps": 20000
+          },
+          "attempts_used_median": {
+            "estimate": 3000.0,
+            "se": 0.0,
+            "reps": 20000
+          },
+          "stopped_before_last_look": {
+            "estimate": 0.4732,
+            "se": 0.0035304515291956634,
+            "reps": 20000
+          }
+        },
+        "sprt": {
+          "safe_claim": {
+            "estimate": 0.7287,
+            "se": 0.00314401264310435,
+            "reps": 20000
+          },
+          "attempts_used_mean": {
+            "estimate": 1764.675,
+            "se": 5.692995936138233,
+            "reps": 20000
+          },
+          "attempts_used_median": {
+            "estimate": 1700.0,
+            "se": 0.0,
+            "reps": 20000
+          },
+          "stopped_before_last_look": {
+            "estimate": 0.8382,
+            "se": 0.002604042626379223,
+            "reps": 20000
+          }
+        },
+        "fixed_size": {
+          "safe_claim": {
+            "estimate": 0.87755,
+            "se": 0.0023179300841483542,
+            "reps": 20000
+          },
+          "attempts_used_mean": {
+            "estimate": 3000.0,
+            "se": 0.0,
+            "reps": 20000
+          },
+          "attempts_used_median": {
+            "estimate": 3000.0,
+            "se": 0.0,
+            "reps": 20000
+          },
+          "stopped_before_last_look": {
+            "estimate": 0.0,
+            "se": 0.0,
+            "reps": 20000
+          }
+        }
+      }
+    },
+    {
+      "rate": 0.01,
+      "limit": 0.01,
+      "safe_claim_is": "false",
+      "rules": {
+        "naive_peeking": {
+          "safe_claim": {
+            "estimate": 0.0871,
+            "se": 0.001993910604816575,
+            "reps": 20000
+          },
+          "attempts_used_mean": {
+            "estimate": 2848.935,
+            "se": 3.8399649158915197,
+            "reps": 20000
+          },
+          "attempts_used_median": {
+            "estimate": 3000.0,
+            "se": 0.0,
+            "reps": 20000
+          },
+          "stopped_before_last_look": {
+            "estimate": 0.0847,
+            "se": 0.001968830998333783,
+            "reps": 20000
+          }
+        },
+        "bonferroni": {
+          "safe_claim": {
+            "estimate": 0.0027,
+            "se": 0.00036692710447716994,
+            "reps": 20000
+          },
+          "attempts_used_mean": {
+            "estimate": 2996.42,
+            "se": 0.5472880011546117,
+            "reps": 20000
+          },
+          "attempts_used_median": {
+            "estimate": 3000.0,
+            "se": 0.0,
+            "reps": 20000
+          },
+          "stopped_before_last_look": {
+            "estimate": 0.0027,
+            "se": 0.00036692710447716994,
+            "reps": 20000
+          }
+        },
+        "sprt": {
+          "safe_claim": {
+            "estimate": 0.01815,
+            "se": 0.0009439432583582554,
+            "reps": 20000
+          },
+          "attempts_used_mean": {
+            "estimate": 967.565,
+            "se": 5.630378193041728,
+            "reps": 20000
+          },
+          "attempts_used_median": {
+            "estimate": 700.0,
+            "se": 0.0,
+            "reps": 20000
+          },
+          "stopped_before_last_look": {
+            "estimate": 0.9481,
+            "se": 0.0015685405637088248,
+            "reps": 20000
+          }
+        },
+        "fixed_size": {
+          "safe_claim": {
+            "estimate": 0.02025,
+            "se": 0.0009959903990501113,
+            "reps": 20000
+          },
+          "attempts_used_mean": {
+            "estimate": 3000.0,
+            "se": 0.0,
+            "reps": 20000
+          },
+          "attempts_used_median": {
+            "estimate": 3000.0,
+            "se": 0.0,
+            "reps": 20000
+          },
+          "stopped_before_last_look": {
+            "estimate": 0.0,
+            "se": 0.0,
+            "reps": 20000
+          }
+        }
+      }
+    },
+    {
+      "rate": 0.02,
+      "limit": 0.01,
+      "safe_claim_is": "false",
+      "rules": {
+        "naive_peeking": {
+          "safe_claim": {
+            "estimate": 0.0002,
+            "se": 9.998999949994999e-05,
+            "reps": 20000
+          },
+          "attempts_used_mean": {
+            "estimate": 2999.49,
+            "se": 0.25512790814114317,
+            "reps": 20000
+          },
+          "attempts_used_median": {
+            "estimate": 3000.0,
+            "se": 0.0,
+            "reps": 20000
+          },
+          "stopped_before_last_look": {
+            "estimate": 0.0002,
+            "se": 9.998999949994999e-05,
+            "reps": 20000
+          }
+        },
+        "bonferroni": {
+          "safe_claim": {
+            "estimate": 0.0,
+            "se": 0.0,
+            "reps": 20000
+          },
+          "attempts_used_mean": {
+            "estimate": 3000.0,
+            "se": 0.0,
+            "reps": 20000
+          },
+          "attempts_used_median": {
+            "estimate": 3000.0,
+            "se": 0.0,
+            "reps": 20000
+          },
+          "stopped_before_last_look": {
+            "estimate": 0.0,
+            "se": 0.0,
+            "reps": 20000
+          }
+        },
+        "sprt": {
+          "safe_claim": {
+            "estimate": 0.0,
+            "se": 0.0,
+            "reps": 20000
+          },
+          "attempts_used_mean": {
+            "estimate": 260.14,
+            "se": 1.2498748454771251,
+            "reps": 20000
+          },
+          "attempts_used_median": {
+            "estimate": 200.0,
+            "se": 0.0,
+            "reps": 20000
+          },
+          "stopped_before_last_look": {
+            "estimate": 1.0,
+            "se": 0.0,
+            "reps": 20000
+          }
+        },
+        "fixed_size": {
+          "safe_claim": {
+            "estimate": 0.0,
+            "se": 0.0,
+            "reps": 20000
+          },
+          "attempts_used_mean": {
+            "estimate": 3000.0,
+            "se": 0.0,
+            "reps": 20000
+          },
+          "attempts_used_median": {
+            "estimate": 3000.0,
+            "se": 0.0,
+            "reps": 20000
+          },
+          "stopped_before_last_look": {
+            "estimate": 0.0,
+            "se": 0.0,
+            "reps": 20000
+          }
+        }
+      }
+    }
+  ]
+}
