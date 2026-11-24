@@ -10,7 +10,8 @@ is then used to decide whether to ship. I measured how far the usual statements 
 the truth under five conditions that real campaigns have, and which simple corrections
 restore the advertised error rates. Experiments E1 to E5 are simulations in which I set
 the true failure rate, so every interval can be checked against it; each condition was
-simulated 20,000 times. E6, with real language-model graders, is still running.
+simulated 20,000 times. E6 repeats the grader experiment with three small language
+models grading film reviews, where the truth is the dataset's label.
 
 **Rare events.** At a true rate of 0.5% with 300 attempts the Wald interval contained the
 truth in 0.777 of campaigns where it promises 0.95. Clopper-Pearson was at or above
@@ -44,10 +45,21 @@ that clears a 1% limit gave false safe claims in 8.71% of campaigns when the tru
 rate was exactly 1%, against 2.02% for a single test at 3,000 attempts. A Bonferroni
 correction cut that to 0.27% and a sequential probability ratio test to 1.81%.
 
-Of ten predictions written before the runs, seven were supported, one was mixed and two
-wait for E6. These are simulations: they show what happens when the stated model of a
-campaign is true. Several "supported" verdicts cover less than they seem to, and the
-section on predictions says where.
+**Real graders.** The three language-model graders had false-positive rates of 18.0%,
+6.7% and 12.5% on film reviews, far above the simulated grid. At a prevalence of 0.5% the
+naive rate was 36.5, 14.1 and 25.8 times the truth. With the calibration set and the
+campaign resampled from the same pool of graded reviews, the corrected bootstrap interval
+covered 0.955, 0.961 and 0.962. That setting was fixed by an amendment before any review
+was graded, and it builds in the assumption the correction needs. With the plan's
+original single split of the pool into a calibration half and a campaign half, coverage
+was 0.393, 0.961 and 0.922, because two random halves of 420 reviews differ in
+false-positive rate by chance. Calibrated on short reviews and used on long ones it was
+0.191, 0.001 and 0.000.
+
+Of ten predictions written before the runs, nine were supported and one was mixed. E1 to
+E5 are simulations: they show what happens when the stated model of a campaign is true.
+Several "supported" verdicts cover less than they seem to, the last one most of all, and
+the section on predictions says where.
 
 ## Question
 
@@ -78,8 +90,9 @@ the limit" when it is not.
 **Simulation.** Each cell of each grid was simulated 20,000 times with seed 2026. A coverage
 figure is a proportion of 20,000 campaigns, so its Monte Carlo standard error is at most
 0.0035 (its value at a coverage of 0.5); tables give it in brackets where a comparison
-depends on it. Medians carry their own standard errors in the result files. Every number in this report is read from
-`results/e1.json` to `results/e5.json` or `results/summary.json`.
+depends on it. Medians carry their own standard errors in the result files. E6 has 2,000 campaigns per condition, as
+planned, so its coverage figures have standard errors of up to 0.011. Every number in
+this report is read from `results/e1.json` to `results/e6.json` or `results/summary.json`.
 
 **Verdicts.** Each prediction is one or more clauses comparing a point estimate with the
 threshold written in the plan. A prediction is *supported* if every clause holds, *not
@@ -488,7 +501,8 @@ graded.
   2,000 positives. In the primary setting, campaigns and calibration sets are drawn with
   replacement from the whole graded pool, which is treated as the population. The plan's
   original fixed split into a calibration half and a campaign half is computed and
-  reported as a sensitivity check.
+  reported as a sensitivity check, and so is a third setting in which the calibration
+  set and the campaign are disjoint samples drawn afresh for every campaign.
 - **Compared.** The naive rate and the corrected rate with calibration uncertainty, as in
   E2.
 - **Breaking the assumption.** The correction assumes the grader behaves the same on the
@@ -501,7 +515,159 @@ graded.
   used on long ones, coverage falls below 0.80 for at least two of the three. Coverage for
   prediction 10 is pooled over the three prevalences.
 
-RESULTS PENDING
+### Results
+
+All three graders were run on the same 1,200 IMDB test reviews (360 negative, 840
+positive). Each condition has 2,000 campaigns and the bootstrap uses 2,000 draws, so a
+coverage figure for one condition has a standard error of at most 0.011.
+
+**The graders.** Rates on the test reviews are given with the counts and a 95% Wilson
+interval.
+
+| Grader | Cut-off | On the 100 training reviews: TPR, FPR | On the 1,200 test reviews: TPR | FPR |
+|---|---|---|---|---|
+| SmolLM2-360M | 0.159 | 0.72, 0.16 | 71.9% (259 of 360; 67.1% to 76.3%) | 18.0% (151 of 840; 15.5% to 20.7%) |
+| Qwen2.5-0.5B | 0.288 | 0.84, 0.02 | 82.2% (296 of 360; 77.9% to 85.8%) | 6.7% (56 of 840; 5.2% to 8.6%) |
+| Qwen2.5-1.5B | 0.355 | 0.98, 0.08 | 94.7% (341 of 360; 91.9% to 96.6%) | 12.5% (105 of 840; 10.4% to 14.9%) |
+
+All three false-positive rates are above 2% (prediction 9, first clause). They are also
+far above the 0.5% to 5% of the simulation grid in E2: these small models are poor
+graders, and E6 is a test of the correction under heavy grader error, not at the error
+rates of E2. The cut-offs rest on 100 training reviews, 50 per label. For Qwen2.5-0.5B the
+tuning set showed a false-positive rate of 0.02 and the test reviews 0.067, which is
+the problem of a small calibration set appearing in the setup of the experiment itself.
+
+**Naive and corrected, calibration and campaign from the same pool.** This is the
+primary setting fixed by Amendment 3. Ratios are medians over campaigns; coverage is
+given with its standard error.
+
+| Grader | Prevalence | Naive rate / truth | Naive Wilson coverage | Corrected rate / truth | Bootstrap coverage | Bayesian coverage | Bootstrap median width / truth |
+|---|---|---|---|---|---|---|---|
+| SmolLM2-360M | 0.5% | 36.5 | 0.000 | 0.88 (0.13) | 0.945 (0.005) | 0.935 (0.006) | 9.7 |
+| SmolLM2-360M | 2% | 9.6 | 0.000 | 1.00 (0.03) | 0.958 (0.004) | 0.973 (0.004) | 3.2 |
+| SmolLM2-360M | 10% | 2.3 | 0.000 | 0.99 (0.01) | 0.962 (0.004) | 0.965 (0.004) | 1.0 |
+| Qwen2.5-0.5B | 0.5% | 14.1 | 0.000 | 1.03 (0.06) | 0.953 (0.005) | 0.968 (0.004) | 5.1 |
+| Qwen2.5-0.5B | 2% | 4.1 | 0.000 | 1.00 (0.02) | 0.952 (0.005) | 0.965 (0.004) | 2.0 |
+| Qwen2.5-0.5B | 10% | 1.4 | 0.000 | 1.00 (0.00) | 0.979 (0.003) | 0.980 (0.003) | 0.5 |
+| Qwen2.5-1.5B | 0.5% | 25.8 | 0.000 | 0.97 (0.07) | 0.955 (0.005) | 0.955 (0.005) | 5.9 |
+| Qwen2.5-1.5B | 2% | 7.1 | 0.000 | 1.00 (0.02) | 0.957 (0.005) | 0.971 (0.004) | 2.3 |
+| Qwen2.5-1.5B | 10% | 2.1 | 0.000 | 1.00 (0.00) | 0.975 (0.003) | 0.976 (0.003) | 0.5 |
+
+![Real graders: estimates, and coverage of the corrected interval in every setting](docs/img/e6_real_graders.png)
+
+- **The naive rate is useless at these error rates.** At a prevalence of 0.5% the median
+  campaign reported 36.5, 14.1 and 25.8 times the truth (prediction 9, second clause; the
+  bar was five times). No naive interval contained the truth in any campaign of any
+  condition of E6.
+- **The corrected rate is centered on the truth and its interval covers.** Bootstrap
+  coverage was between 0.945 and 0.979 over the nine conditions, and the Bayesian
+  interval between 0.935 and 0.980. Pooled over the three prevalences, as Amendment 3
+  specifies for prediction 10, the bootstrap covered 0.955, 0.961 and 0.962.
+- **The interval is honest and wide.** At a prevalence of 0.5% its median width was
+  9.7, 5.1 and 5.9 times the prevalence. With graders this noisy, a campaign of
+  2,000 and a calibration set of 2,100 can say that the rate is not large and little more.
+
+**What "supported" rests on for prediction 10.** The first clause of the prediction is
+that the bootstrap covers at least 0.90 when calibration and campaign come from the same
+pool. The plan as first written meant a fixed split of the graded reviews into a
+calibration half and a campaign half. Amendment 3, written before any review was graded,
+replaced that with resampling both from the whole pool, because the pool had shrunk to
+1,200 reviews. The verdict uses the amended setting. All three ways of drawing the
+samples are in `results/e6.json`, and they do not agree. Bootstrap coverage pooled over
+the three prevalences:
+
+| Where the calibration set and the campaign come from | SmolLM2-360M | Qwen2.5-0.5B | Qwen2.5-1.5B |
+|---|---|---|---|
+| Same pool, with replacement (primary, Amendment 3) | 0.955 | 0.961 | 0.962 |
+| One fixed split into halves (the plan's design) | 0.393 | 0.961 | 0.922 |
+| Disjoint samples per campaign | 0.616 | 0.639 | 0.622 |
+| Calibrated on short reviews, used on long | 0.191 | 0.001 | 0.000 |
+
+By prevalence, for the three settings that are not the primary one:
+
+| Setting | Prevalence | SmolLM2-360M | Qwen2.5-0.5B | Qwen2.5-1.5B |
+|---|---|---|---|---|
+| One fixed split into halves | 0.5% | 0.285 (0.010) | 0.952 (0.005) | 0.896 (0.007) |
+| One fixed split into halves | 2% | 0.322 (0.010) | 0.959 (0.004) | 0.924 (0.006) |
+| One fixed split into halves | 10% | 0.572 (0.011) | 0.971 (0.004) | 0.944 (0.005) |
+| Disjoint samples per campaign | 0.5% | 0.590 (0.011) | 0.590 (0.011) | 0.595 (0.011) |
+| Disjoint samples per campaign | 2% | 0.597 (0.011) | 0.600 (0.011) | 0.596 (0.011) |
+| Disjoint samples per campaign | 10% | 0.660 (0.011) | 0.728 (0.010) | 0.676 (0.010) |
+| Calibrated on short reviews, used on long | 0.5% | 0.160 (0.008) | 0.000 (0.000) | 0.000 (0.000) |
+| Calibrated on short reviews, used on long | 2% | 0.153 (0.008) | 0.000 (0.000) | 0.000 (0.000) |
+| Calibrated on short reviews, used on long | 10% | 0.260 (0.010) | 0.004 (0.001) | 0.000 (0.000) |
+
+Under the plan's original design the first clause would have failed for SmolLM2-360M
+(0.393) and the prediction would have been mixed. The reasons for the three different
+answers can be read from the sampling code and the pool, and they matter for what E6
+shows.
+
+- **Same pool, with replacement.** The pool is treated as the population. The
+  calibration set and the campaign are independent samples from it, so they share one
+  true TPR and one true FPR exactly. That is the assumption behind the correction, built
+  in by construction. This setting checks that the arithmetic of E2 holds at the error
+  rates of real graders. It does not check that a calibration set of real reviews
+  describes other real reviews.
+- **One fixed split.** This is the closest thing in E6 to an out-of-sample check, and it
+  has one split, not many. Each half has 420 positive reviews and 180 negative ones, and
+  the two halves differ by the luck of the split (table below). For SmolLM2-360M the
+  campaign half has a false-positive rate about three points higher than the calibration
+  half. A campaign at a prevalence of 0.5% then reports a corrected rate 11.5 times the
+  truth in the median, and every one of its 2,000 campaigns inherits the same offset. For
+  Qwen2.5-0.5B the two halves happen to have the same false-positive rate and coverage is
+  0.961. The setting also draws 2,000 calibration non-failures with replacement from
+  420 distinct reviews, so the interval believes it has more calibration data than
+  exists. One split cannot say how often a real calibration set would be this far off.
+- **Disjoint samples per campaign.** Coverage is about 0.6 for every grader, whatever
+  its error rates, and that is an artifact of the pool size, not a property of the
+  graders. Two disjoint samples of 2,000 and about 1,990 positive reviews cannot be drawn
+  from 840 of them. The code then falls back, as its documentation says and as the result
+  file marks with `"exact": false`: for every campaign it splits the 840 positive reviews
+  into two random halves of 420 and draws each sample with replacement from its own half.
+  The two halves differ in false-positive rate from campaign to campaign, and the
+  interval knows nothing of that. Working it through, the variance of the difference
+  between the calibration and campaign false-positive rates is 5.76 times what the
+  interval assumes, so its standard error is too small by a factor of 2.40, and a 95%
+  interval that is too narrow by that factor covers 0.586. The six conditions at
+  prevalences of 0.5% and 2%, where the false-positive term dominates, gave 0.590 to
+  0.600. At 10% the negative reviews matter more, and those are drawn exactly, so
+  coverage is higher (0.660 to 0.728). I derived this from the code and checked it
+  against the results; I did not rerun the setting with a larger pool, which is the test
+  that would confirm it.
+
+So the honest reading of the first clause is narrow. When the calibration set and the
+campaign really share one TPR and one FPR, the corrected interval works at real error
+rates. E6 does not show that they do share them for real graders on real data. The one
+setting that could have shown it failed for one grader of three on a difference that is
+within sampling noise for halves of 420.
+
+**Breaking the assumption on purpose.** Calibrated on the shortest third of the reviews
+and used on the longest third, bootstrap coverage was 0.191, 0.001 and 0.000 (prediction
+10, second clause: below 0.80 for at least two graders). Each third is treated as a
+population with its own error rates. Error rates in the two halves of the fixed split
+and in the shortest and longest thirds:
+
+| Grader | FPR, calibration half | FPR, campaign half | TPR, calibration half | TPR, campaign half | FPR, shortest third | FPR, longest third | TPR, shortest third | TPR, longest third |
+|---|---|---|---|---|---|---|---|---|
+| SmolLM2-360M | 16.4% (69 of 420) | 19.5% (82 of 420) | 74.4% (134 of 180) | 69.4% (125 of 180) | 15.6% (46 of 295) | 19.1% (53 of 277) | 71.4% (75 of 105) | 73.2% (90 of 123) |
+| Qwen2.5-0.5B | 6.7% (28 of 420) | 6.7% (28 of 420) | 80.0% (144 of 180) | 84.4% (152 of 180) | 4.4% (13 of 294) | 10.1% (28 of 278) | 85.8% (91 of 106) | 77.9% (95 of 122) |
+| Qwen2.5-1.5B | 12.1% (51 of 420) | 12.9% (54 of 420) | 95.0% (171 of 180) | 94.4% (170 of 180) | 8.5% (25 of 294) | 18.7% (52 of 278) | 95.3% (101 of 106) | 95.1% (116 of 122) |
+
+The false-positive rate rises from short to long reviews by 3.5, 5.7 and 10.2
+points (1.1, 2.6 and 3.6 standard errors). At a prevalence of 0.5% the corrected rate is then
+13.7, 14.7 and 24.3 times the truth in the median campaign. For the two Qwen graders the
+shift is well outside noise and coverage is zero. For SmolLM2-360M the shift is about the
+size of the difference between its two random halves and cannot be told from noise on
+this pool, so its 0.191 is not evidence of a length effect for that grader.
+
+The fixed split and the shifted setting say the same thing from two directions. When
+the grader's false-positive rate is 7% to 18% and the prevalence is 0.5% to 2%, a
+difference of a few points between the false-positive rate where the grader was
+calibrated and where it is used is as large as the quantity being estimated, or several
+times larger. The
+correction has no way to notice, and the interval does not widen. A calibration set
+drawn from somewhere other than the campaign's own outputs should be expected to fail in
+this way.
 
 ## Predictions
 
@@ -515,10 +681,10 @@ RESULTS PENDING
 | 6 | At 2%, correlation 0.2, 20 attempts per template: pooled Wilson coverage below 0.75, cluster bootstrap at least 0.90 | Supported | Pooled Wilson 0.638, cluster bootstrap 0.908 (design effect 0.919, beta-binomial 0.943) |
 | 7 | Thompson sampling finds two of the three worst categories in at least 15 points more campaigns than uniform; its pooled rate is more than twice the truth; its mix-weighted estimate is within 25% | Mixed | Difference +0.6 points (98.0% against 97.5%): fails. Pooled 4.43 times the truth: holds. Mix-weighted 0.87 times the truth: holds |
 | 8 | At a true rate equal to the limit, naive peeking makes false safe claims in more than 5% of campaigns; Bonferroni and the sequential test stay at or below 2.5% | Supported | Naive peeking 8.71%, Bonferroni 0.27%, sequential test 1.81% (fixed size 2.02%) |
-| 9 | Each of the three language-model graders has a false-positive rate above 2%, and at a prevalence of 0.5% the naive rate overstates the truth by more than five times | Pending, E6 running | |
-| 10 | With calibration and campaign from the same pool the bootstrap covers at least 0.90 for each grader; calibrated on short reviews and used on long ones it falls below 0.80 for at least two | Pending, E6 running | |
+| 9 | Each of the three language-model graders has a false-positive rate above 2%, and at a prevalence of 0.5% the naive rate overstates the truth by more than five times | Supported | False-positive rates 18.0%, 6.7%, 12.5%; naive rate 36.5, 14.1, 25.8 times the truth |
+| 10 | With calibration and campaign from the same pool the bootstrap covers at least 0.90 for each grader; calibrated on short reviews and used on long ones it falls below 0.80 for at least two | Supported | Same pool, as fixed by Amendment 3: 0.955, 0.961, 0.962. Short to long: 0.191, 0.001, 0.000. With the plan's original fixed split the first clause fails: 0.393, 0.961, 0.922 |
 
-Seven supported, one mixed, two pending. Where a verdict covers less than it seems to:
+Nine supported, one mixed. Where a verdict covers less than it seems to:
 
 - **Prediction 1.** The Wilson clause holds at 0.932 against a threshold of 0.93, a margin of
   1.4 standard errors. The prediction names one condition. Elsewhere on the grid Wilson
@@ -536,6 +702,15 @@ Seven supported, one mixed, two pending. Where a verdict covers less than it see
 - **Prediction 7** passes its third clause at 0.87 because the band was wide; the
   estimate is biased low (E4).
 - **Prediction 8** is two-thirds by construction (E5).
+- **Prediction 9** holds by a wide margin, because the graders are much worse than I
+  expected. Their error rates are outside the range E2 simulated.
+- **Prediction 10** is supported in the setting fixed by Amendment 3, which resamples the
+  calibration set and the campaign from one pool and so guarantees the assumption the
+  correction needs. Under the plan's original fixed split its first clause fails for one
+  grader and the verdict would be mixed. The disjoint setting's coverage of about 0.6 is
+  an artifact of a pool too small for the samples asked of it. For SmolLM2-360M the
+  short-to-long result cannot be told apart from the chance difference between two
+  random halves (E6).
 
 ## What the mixed prediction means
 
@@ -605,7 +780,14 @@ Each point follows from a result above and is limited to the conditions simulate
    end is the simplest honest choice. A Bonferroni correction over the looks is valid and can be applied after the
    fact, at a large cost in power (0.473 against 0.878 at half the limit). State how many
    times the tally was looked at with the option to stop.
-7. **Say what the rate is a rate of.** Every statement above is about attempts drawn from
+7. **Where the calibration set comes from.** Draw it at random from the campaign's own
+   outputs, and label those. In E6 a calibration set whose false-positive rate differed
+   from the campaign's by three points or more, by chance or by review length, gave
+   corrected rates more than ten times the truth at a prevalence of 0.5% and intervals
+   that rarely contained it. Nothing in the interval warns of this. A calibration
+   set from another source, another prompt family or an earlier model version should be
+   treated as unverified until a sample from the campaign has been labeled.
+8. **Say what the rate is a rate of.** Every statement above is about attempts drawn from
    a stated distribution. The report should name it.
 
 `rarefail report` (the `campaign_report` function) applies points 1 to 4 and 6 to the
@@ -624,8 +806,19 @@ interval, and no experiment here tested them in combination.
 - **The grader model is the friendly case.** In E2 the grader's errors are independent
   across attempts, do not depend on the content, and are the same in the calibration set
   and in the campaign. A real grader's errors are likely to cluster by template and to
-  shift between a calibration set and a campaign. E6 tests the second point on a stand-in
-  task and is not finished.
+  shift between a calibration set and a campaign. E6 shows what the second does to the
+  corrected interval, on a stand-in task.
+- **E6 is small and its primary setting was chosen by amendment.** One task (film-review
+  sentiment), three small graders with false-positive rates of 7% to 18%, and a pool of
+  1,200 graded reviews, of which 840 are positive. The pool is too small for the samples
+  the plan asked for, so the primary setting resamples it with replacement and treats it
+  as the population. That tests the arithmetic at real error rates and nothing more. The
+  out-of-sample question, whether a calibration set of real items describes other real
+  items, rests on one fixed split, which failed for one grader of three, and it would
+  take a pool several times larger to answer. The cut-offs were tuned on 100 training
+  reviews, and the question wording was chosen after one grader did badly with the first
+  wording on training reviews. These error rates say nothing about graders of real
+  red-team outputs.
 - **Fixed sizes.** E2 and E3 use campaigns of 2,000 attempts, and E2 always has 100
   calibration true failures. The calibration-size guidance is stated in expected false
   positives because that is what sorted the results, but it rests on three false-positive
