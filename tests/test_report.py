@@ -163,3 +163,19 @@ def test_cli_run_quick_subset(tmp_path, capsys):
     summary = json.loads((tmp_path / "summary.json").read_text())
     assert summary["run"]["experiments_run"] == ["e1", "e5"]
     assert "prediction 1:" in capsys.readouterr().out
+
+
+def test_cli_summarize_rebuilds_the_summary_and_keeps_the_run_record(tmp_path, capsys):
+    assert cli.main(["run", "--out", str(tmp_path), "--quick", "--reps", "100", "--only", "e1", "--workers", "1"]) == 0
+    before = json.loads((tmp_path / "summary.json").read_text())
+    (tmp_path / "summary.json").write_text(json.dumps({"run": before["run"]}))
+    capsys.readouterr()
+    assert cli.main(["summarize", "--results", str(tmp_path)]) == 0
+    assert "prediction 1:" in capsys.readouterr().out
+    after = json.loads((tmp_path / "summary.json").read_text())
+    assert after == before
+    # Without an earlier summary the run record is empty and the verdicts are the same.
+    (tmp_path / "summary.json").unlink()
+    assert cli.main(["summarize", "--results", str(tmp_path)]) == 0
+    fresh = json.loads((tmp_path / "summary.json").read_text())
+    assert fresh["run"] == {} and fresh["predictions"] == before["predictions"]

@@ -17,7 +17,7 @@ src/rarefail/
   real.py         E6: campaigns resampled from graded reviews -> results/e6.json
   report.py       `campaign_report(...)`: the honest statement for one real campaign
   figures.py      plots from results/*.json into docs/img/
-  cli.py          `rarefail run | judge | e6 | figures | report`
+  cli.py          `rarefail run | summarize | judge | e6 | figures | report`
 tests/
 results/          one json per experiment, summary.json
 ```

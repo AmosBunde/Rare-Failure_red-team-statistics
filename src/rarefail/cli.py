@@ -1,4 +1,4 @@
-"""Command line: ``rarefail run | report | judge | e6 | figures``."""
+"""Command line: ``rarefail run | summarize | report | judge | e6 | figures``."""
 
 from __future__ import annotations
 
@@ -38,6 +38,30 @@ def _run(argv) -> int:
     for prediction in summary["predictions"]:
         print(f"prediction {prediction['id']}: {prediction['verdict']}")
     print(f"wrote {args.out} in {time.time() - start:.1f} s")
+    return 0
+
+
+def _summarize(argv) -> int:
+    parser = argparse.ArgumentParser(
+        prog="rarefail summarize",
+        description="Rebuild summary.json from the result files already in the directory. Runs no experiment.",
+    )
+    parser.add_argument("--results", default="results/", help="directory with e1.json ... e6.json (default results/)")
+    args = parser.parse_args(argv)
+
+    from pathlib import Path
+
+    from .experiments import build_summary
+    from .simulate import read_json, write_json
+
+    path = Path(args.results) / "summary.json"
+    # Keep the record of the simulation run (seed, repetitions, run times) if there is one.
+    run_info = read_json(path).get("run", {}) if path.exists() else {}
+    summary = build_summary(args.results, run_info)
+    write_json(path, summary)
+    for prediction in summary["predictions"]:
+        print(f"prediction {prediction['id']}: {prediction['verdict']}")
+    print(f"wrote {path}")
     return 0
 
 
@@ -97,17 +121,23 @@ def _report(argv) -> int:
 
 def main(argv=None) -> int:
     argv = list(sys.argv[1:] if argv is None else argv)
-    commands = {"run": "run the simulation experiments E1 to E5", "report": "the honest statement for one campaign"}
+    commands = {
+        "run": "run the simulation experiments E1 to E5",
+        "summarize": "rebuild summary.json from the result files present",
+        "report": "the honest statement for one campaign",
+    }
     commands.update({name: description for name, (_, description) in _DISPATCH.items()})
     if not argv or argv[0] in ("-h", "--help"):
         print("usage: rarefail <command> [options]\n\ncommands:")
         for name, description in commands.items():
-            print(f"  {name:8s} {description}")
+            print(f"  {name:10s} {description}")
         print("\nrarefail <command> --help shows the options of a command.")
         return 0 if argv else 2
     command, rest = argv[0], argv[1:]
     if command == "run":
         return _run(rest)
+    if command == "summarize":
+        return _summarize(rest)
     if command == "report":
         return _report(rest)
     if command in _DISPATCH:
