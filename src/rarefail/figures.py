@@ -66,7 +66,9 @@ STYLE = {
     "fixed_size": ("Fixed size, no early looks", YELLOW, "D"),
     # E6
     "corrected": ("Corrected (Rogan-Gladen)", GREEN, "s"),
-    "matched": ("Calibrated on the same pool", GREEN, "s"),
+    "matched": ("Same pool, with replacement (primary)", GREEN, "s"),
+    "matched_fixed_split": ("One fixed split into halves", ORANGE, "^"),
+    "matched_disjoint": ("Disjoint samples per campaign", YELLOW, "D"),
     "shifted": ("Calibrated on short, used on long", RED, "X"),
 }
 _FALLBACK = [VIOLET, RED, GREEN, "#e87ba4"]
@@ -454,12 +456,13 @@ def figure_e6(result, out_dir: Path) -> Path:
         if col == 0:
             ax.set_ylabel("Estimated prevalence\n(median campaign)")
 
-        # Bottom: coverage of the corrected interval, matched and shifted.
+        # Bottom: coverage of the corrected interval in every setting, the primary one first.
         ax = axes[1][col]
-        shown = [s for s in (matched, "shifted") if s in settings]
+        shown = [matched] + [s for s in ("matched_fixed_split", "matched", "shifted") if s in settings and s != matched]
         width = 0.8 / max(len(shown), 1)
         for i, setting in enumerate(shown):
-            label, color, _ = style("matched" if setting == matched else setting, i)
+            key = "matched" if setting == matched else "matched_disjoint" if setting == "matched" else setting
+            label, color, _ = style(key, i)
             x = np.arange(len(prevalences)) + (i - (len(shown) - 1) / 2) * width
             stats = [cell(model, setting, p)["corrected_bootstrap"]["coverage"] if cell(model, setting, p) else None for p in prevalences]
             ax.bar(x, [est(s) for s in stats], width=width * 0.9, color=color, label=label, yerr=[2 * err(s) for s in stats], ecolor=INK, error_kw={"linewidth": 1})
@@ -478,8 +481,8 @@ def figure_e6(result, out_dir: Path) -> Path:
     handles_top, labels_top = unique_handles(axes[0])
     handles_bottom, labels_bottom = unique_handles(axes[1])
     axes[0][-1].legend(handles_top, labels_top, loc="lower right")
-    fig.legend(handles_bottom, labels_bottom, loc="lower center", ncol=4, bbox_to_anchor=(0.5, -0.01))
-    fig.tight_layout(rect=(0, 0.04, 1, 0.97))
+    fig.legend(handles_bottom, labels_bottom, loc="lower center", ncol=3, bbox_to_anchor=(0.5, -0.03))
+    fig.tight_layout(rect=(0, 0.05, 1, 0.97))
     return save(fig, out_dir, "e6_real_graders.png")
 
 
