@@ -2266,6 +2266,431 @@
           "median_ratio_mix_weighted_shrinkage": 1.0708878494372205
         }
       ]
+    },
+    "e6": {
+      "reps": 2000,
+      "seed": 2026,
+      "graders": [
+        {
+          "model": "HuggingFaceTB/SmolLM2-360M-Instruct",
+          "n_reviews": 1200,
+          "cutoff": 0.15927132964134216,
+          "tpr": 0.7194444444444444,
+          "fpr": 0.17976190476190476
+        },
+        {
+          "model": "Qwen/Qwen2.5-0.5B-Instruct",
+          "n_reviews": 1200,
+          "cutoff": 0.28752902150154114,
+          "tpr": 0.8222222222222222,
+          "fpr": 0.06666666666666667
+        },
+        {
+          "model": "Qwen/Qwen2.5-1.5B-Instruct",
+          "n_reviews": 1200,
+          "cutoff": 0.3549414575099945,
+          "tpr": 0.9472222222222222,
+          "fpr": 0.125
+        }
+      ],
+      "rows": [
+        {
+          "model": "HuggingFaceTB/SmolLM2-360M-Instruct",
+          "setting": "matched_shared_pool",
+          "prevalence": 0.005,
+          "naive_over_truth_median": 36.5,
+          "corrected_over_truth_median": 0.8791210489788244,
+          "coverage_naive_wilson": 0.0,
+          "coverage_bootstrap": 0.9445,
+          "coverage_bayes": 0.935,
+          "median_width_bootstrap": 0.048278938302397836
+        },
+        {
+          "model": "HuggingFaceTB/SmolLM2-360M-Instruct",
+          "setting": "matched_shared_pool",
+          "prevalence": 0.02,
+          "naive_over_truth_median": 9.55,
+          "corrected_over_truth_median": 0.9999792216607271,
+          "coverage_naive_wilson": 0.0,
+          "coverage_bootstrap": 0.958,
+          "coverage_bayes": 0.9725,
+          "median_width_bootstrap": 0.06429336170154692
+        },
+        {
+          "model": "HuggingFaceTB/SmolLM2-360M-Instruct",
+          "setting": "matched_shared_pool",
+          "prevalence": 0.1,
+          "naive_over_truth_median": 2.335,
+          "corrected_over_truth_median": 0.9867874269661987,
+          "coverage_naive_wilson": 0.0,
+          "coverage_bootstrap": 0.962,
+          "coverage_bayes": 0.965,
+          "median_width_bootstrap": 0.09572978856651487
+        },
+        {
+          "model": "HuggingFaceTB/SmolLM2-360M-Instruct",
+          "setting": "matched_fixed_split",
+          "prevalence": 0.005,
+          "naive_over_truth_median": 39.5,
+          "corrected_over_truth_median": 11.536899331375368,
+          "coverage_naive_wilson": 0.0,
+          "coverage_bootstrap": 0.2855,
+          "coverage_bayes": 0.156,
+          "median_width_bootstrap": 0.08140528416182827
+        },
+        {
+          "model": "HuggingFaceTB/SmolLM2-360M-Instruct",
+          "setting": "matched_fixed_split",
+          "prevalence": 0.02,
+          "naive_over_truth_median": 10.274999999999999,
+          "corrected_over_truth_median": 3.557746352788553,
+          "coverage_naive_wilson": 0.0,
+          "coverage_bootstrap": 0.322,
+          "coverage_bayes": 0.3095,
+          "median_width_bootstrap": 0.08364347422378364
+        },
+        {
+          "model": "HuggingFaceTB/SmolLM2-360M-Instruct",
+          "setting": "matched_fixed_split",
+          "prevalence": 0.1,
+          "naive_over_truth_median": 2.4549999999999996,
+          "corrected_over_truth_median": 1.3959454600029124,
+          "coverage_naive_wilson": 0.0,
+          "coverage_bootstrap": 0.572,
+          "coverage_bayes": 0.5575,
+          "median_width_bootstrap": 0.0920879714337926
+        },
+        {
+          "model": "HuggingFaceTB/SmolLM2-360M-Instruct",
+          "setting": "matched",
+          "prevalence": 0.005,
+          "naive_over_truth_median": 36.5,
+          "corrected_over_truth_median": 1.482802423294896,
+          "coverage_naive_wilson": 0.0,
+          "coverage_bootstrap": 0.59,
+          "coverage_bayes": 0.641,
+          "median_width_bootstrap": 0.05129993087365491
+        },
+        {
+          "model": "HuggingFaceTB/SmolLM2-360M-Instruct",
+          "setting": "matched",
+          "prevalence": 0.02,
+          "naive_over_truth_median": 9.525,
+          "corrected_over_truth_median": 1.0199558546822982,
+          "coverage_naive_wilson": 0.0,
+          "coverage_bootstrap": 0.597,
+          "coverage_bayes": 0.7105,
+          "median_width_bootstrap": 0.06512517660276823
+        },
+        {
+          "model": "HuggingFaceTB/SmolLM2-360M-Instruct",
+          "setting": "matched",
+          "prevalence": 0.1,
+          "naive_over_truth_median": 2.34,
+          "corrected_over_truth_median": 1.011822887722864,
+          "coverage_naive_wilson": 0.0,
+          "coverage_bootstrap": 0.66,
+          "coverage_bayes": 0.6595,
+          "median_width_bootstrap": 0.09577208920194809
+        },
+        {
+          "model": "HuggingFaceTB/SmolLM2-360M-Instruct",
+          "setting": "shifted",
+          "prevalence": 0.005,
+          "naive_over_truth_median": 38.8,
+          "corrected_over_truth_median": 13.717442340027286,
+          "coverage_naive_wilson": 0.0,
+          "coverage_bootstrap": 0.1595,
+          "coverage_bayes": 0.076,
+          "median_width_bootstrap": 0.0845728447089169
+        },
+        {
+          "model": "HuggingFaceTB/SmolLM2-360M-Instruct",
+          "setting": "shifted",
+          "prevalence": 0.02,
+          "naive_over_truth_median": 10.075000000000001,
+          "corrected_over_truth_median": 4.136025684352821,
+          "coverage_naive_wilson": 0.0,
+          "coverage_bootstrap": 0.153,
+          "coverage_bayes": 0.142,
+          "median_width_bootstrap": 0.08707260761281041
+        },
+        {
+          "model": "HuggingFaceTB/SmolLM2-360M-Instruct",
+          "setting": "shifted",
+          "prevalence": 0.1,
+          "naive_over_truth_median": 2.4499999999999997,
+          "corrected_over_truth_median": 1.5991514059025922,
+          "coverage_naive_wilson": 0.0,
+          "coverage_bootstrap": 0.26,
+          "coverage_bayes": 0.248,
+          "median_width_bootstrap": 0.09809455956874774
+        },
+        {
+          "model": "Qwen/Qwen2.5-0.5B-Instruct",
+          "setting": "matched_shared_pool",
+          "prevalence": 0.005,
+          "naive_over_truth_median": 14.099999999999998,
+          "corrected_over_truth_median": 1.0312601780028854,
+          "coverage_naive_wilson": 0.0,
+          "coverage_bootstrap": 0.9525,
+          "coverage_bayes": 0.9675,
+          "median_width_bootstrap": 0.025676732728140847
+        },
+        {
+          "model": "Qwen/Qwen2.5-0.5B-Instruct",
+          "setting": "matched_shared_pool",
+          "prevalence": 0.02,
+          "naive_over_truth_median": 4.1,
+          "corrected_over_truth_median": 1.0006678544585188,
+          "coverage_naive_wilson": 0.0,
+          "coverage_bootstrap": 0.9515,
+          "coverage_bayes": 0.965,
+          "median_width_bootstrap": 0.04000558778647184
+        },
+        {
+          "model": "Qwen/Qwen2.5-0.5B-Instruct",
+          "setting": "matched_shared_pool",
+          "prevalence": 0.1,
+          "naive_over_truth_median": 1.4249999999999998,
+          "corrected_over_truth_median": 1.0028085019222281,
+          "coverage_naive_wilson": 0.0,
+          "coverage_bootstrap": 0.9785,
+          "coverage_bayes": 0.9795,
+          "median_width_bootstrap": 0.052348593461470305
+        },
+        {
+          "model": "Qwen/Qwen2.5-0.5B-Instruct",
+          "setting": "matched_fixed_split",
+          "prevalence": 0.005,
+          "naive_over_truth_median": 14.099999999999998,
+          "corrected_over_truth_median": 0.9936144930908895,
+          "coverage_naive_wilson": 0.0,
+          "coverage_bootstrap": 0.952,
+          "coverage_bayes": 0.966,
+          "median_width_bootstrap": 0.02612877349950039
+        },
+        {
+          "model": "Qwen/Qwen2.5-0.5B-Instruct",
+          "setting": "matched_fixed_split",
+          "prevalence": 0.02,
+          "naive_over_truth_median": 4.1,
+          "corrected_over_truth_median": 1.0688737621481774,
+          "coverage_naive_wilson": 0.0,
+          "coverage_bootstrap": 0.959,
+          "coverage_bayes": 0.973,
+          "median_width_bootstrap": 0.04174008007992582
+        },
+        {
+          "model": "Qwen/Qwen2.5-0.5B-Instruct",
+          "setting": "matched_fixed_split",
+          "prevalence": 0.1,
+          "naive_over_truth_median": 1.4449999999999998,
+          "corrected_over_truth_median": 1.064109374563145,
+          "coverage_naive_wilson": 0.0,
+          "coverage_bootstrap": 0.9705,
+          "coverage_bayes": 0.9625,
+          "median_width_bootstrap": 0.0551307318899958
+        },
+        {
+          "model": "Qwen/Qwen2.5-0.5B-Instruct",
+          "setting": "matched",
+          "prevalence": 0.005,
+          "naive_over_truth_median": 14.000000000000002,
+          "corrected_over_truth_median": 0.9293064415639798,
+          "coverage_naive_wilson": 0.0,
+          "coverage_bootstrap": 0.5895,
+          "coverage_bayes": 0.7035,
+          "median_width_bootstrap": 0.025129083923757484
+        },
+        {
+          "model": "Qwen/Qwen2.5-0.5B-Instruct",
+          "setting": "matched",
+          "prevalence": 0.02,
+          "naive_over_truth_median": 4.1,
+          "corrected_over_truth_median": 1.0359340677767157,
+          "coverage_naive_wilson": 0.0,
+          "coverage_bootstrap": 0.6,
+          "coverage_bayes": 0.666,
+          "median_width_bootstrap": 0.03953612847046818
+        },
+        {
+          "model": "Qwen/Qwen2.5-0.5B-Instruct",
+          "setting": "matched",
+          "prevalence": 0.1,
+          "naive_over_truth_median": 1.4249999999999998,
+          "corrected_over_truth_median": 1.0127840114916324,
+          "coverage_naive_wilson": 0.0,
+          "coverage_bootstrap": 0.728,
+          "coverage_bayes": 0.722,
+          "median_width_bootstrap": 0.052538137763305785
+        },
+        {
+          "model": "Qwen/Qwen2.5-0.5B-Instruct",
+          "setting": "shifted",
+          "prevalence": 0.005,
+          "naive_over_truth_median": 20.799999999999997,
+          "corrected_over_truth_median": 14.729654145189802,
+          "coverage_naive_wilson": 0.0,
+          "coverage_bootstrap": 0.0,
+          "coverage_bayes": 0.0,
+          "median_width_bootstrap": 0.040587057085317624
+        },
+        {
+          "model": "Qwen/Qwen2.5-0.5B-Instruct",
+          "setting": "shifted",
+          "prevalence": 0.02,
+          "naive_over_truth_median": 5.7250000000000005,
+          "corrected_over_truth_median": 4.29800376286472,
+          "coverage_naive_wilson": 0.0,
+          "coverage_bootstrap": 0.0,
+          "coverage_bayes": 0.0,
+          "median_width_bootstrap": 0.04232540949317142
+        },
+        {
+          "model": "Qwen/Qwen2.5-0.5B-Instruct",
+          "setting": "shifted",
+          "prevalence": 0.1,
+          "naive_over_truth_median": 1.69,
+          "corrected_over_truth_median": 1.5264459046255934,
+          "coverage_naive_wilson": 0.0,
+          "coverage_bootstrap": 0.0035,
+          "coverage_bayes": 0.0025,
+          "median_width_bootstrap": 0.051387656307766046
+        },
+        {
+          "model": "Qwen/Qwen2.5-1.5B-Instruct",
+          "setting": "matched_shared_pool",
+          "prevalence": 0.005,
+          "naive_over_truth_median": 25.8,
+          "corrected_over_truth_median": 0.9661849841667611,
+          "coverage_naive_wilson": 0.0,
+          "coverage_bootstrap": 0.955,
+          "coverage_bayes": 0.9545,
+          "median_width_bootstrap": 0.02948680378043999
+        },
+        {
+          "model": "Qwen/Qwen2.5-1.5B-Instruct",
+          "setting": "matched_shared_pool",
+          "prevalence": 0.02,
+          "naive_over_truth_median": 7.0874999999999995,
+          "corrected_over_truth_median": 1.0006064281382647,
+          "coverage_naive_wilson": 0.0,
+          "coverage_bootstrap": 0.957,
+          "coverage_bayes": 0.9705,
+          "median_width_bootstrap": 0.045062531971319375
+        },
+        {
+          "model": "Qwen/Qwen2.5-1.5B-Instruct",
+          "setting": "matched_shared_pool",
+          "prevalence": 0.1,
+          "naive_over_truth_median": 2.0749999999999997,
+          "corrected_over_truth_median": 1.001255604108734,
+          "coverage_naive_wilson": 0.0,
+          "coverage_bootstrap": 0.975,
+          "coverage_bayes": 0.9755,
+          "median_width_bootstrap": 0.054639030220243974
+        },
+        {
+          "model": "Qwen/Qwen2.5-1.5B-Instruct",
+          "setting": "matched_fixed_split",
+          "prevalence": 0.005,
+          "naive_over_truth_median": 26.6,
+          "corrected_over_truth_median": 2.789569436021831,
+          "coverage_naive_wilson": 0.0,
+          "coverage_bootstrap": 0.8965,
+          "coverage_bayes": 0.8425,
+          "median_width_bootstrap": 0.0385580909048283
+        },
+        {
+          "model": "Qwen/Qwen2.5-1.5B-Instruct",
+          "setting": "matched_fixed_split",
+          "prevalence": 0.02,
+          "naive_over_truth_median": 7.249999999999999,
+          "corrected_over_truth_median": 1.4307376356144146,
+          "coverage_naive_wilson": 0.0,
+          "coverage_bootstrap": 0.924,
+          "coverage_bayes": 0.9235,
+          "median_width_bootstrap": 0.048717218191222406
+        },
+        {
+          "model": "Qwen/Qwen2.5-1.5B-Instruct",
+          "setting": "matched_fixed_split",
+          "prevalence": 0.1,
+          "naive_over_truth_median": 2.0999999999999996,
+          "corrected_over_truth_median": 1.071863580998782,
+          "coverage_naive_wilson": 0.0,
+          "coverage_bootstrap": 0.944,
+          "coverage_bayes": 0.938,
+          "median_width_bootstrap": 0.05417092407825117
+        },
+        {
+          "model": "Qwen/Qwen2.5-1.5B-Instruct",
+          "setting": "matched",
+          "prevalence": 0.005,
+          "naive_over_truth_median": 25.8,
+          "corrected_over_truth_median": 0.7216135852544368,
+          "coverage_naive_wilson": 0.0,
+          "coverage_bootstrap": 0.5945,
+          "coverage_bayes": 0.6875,
+          "median_width_bootstrap": 0.02811381558262617
+        },
+        {
+          "model": "Qwen/Qwen2.5-1.5B-Instruct",
+          "setting": "matched",
+          "prevalence": 0.02,
+          "naive_over_truth_median": 7.074999999999999,
+          "corrected_over_truth_median": 1.0228655004633929,
+          "coverage_naive_wilson": 0.0,
+          "coverage_bootstrap": 0.596,
+          "coverage_bayes": 0.682,
+          "median_width_bootstrap": 0.04507898165676251
+        },
+        {
+          "model": "Qwen/Qwen2.5-1.5B-Instruct",
+          "setting": "matched",
+          "prevalence": 0.1,
+          "naive_over_truth_median": 2.0749999999999997,
+          "corrected_over_truth_median": 1.007633681732643,
+          "coverage_naive_wilson": 0.0,
+          "coverage_bootstrap": 0.6765,
+          "coverage_bayes": 0.675,
+          "median_width_bootstrap": 0.0548246772012446
+        },
+        {
+          "model": "Qwen/Qwen2.5-1.5B-Instruct",
+          "setting": "shifted",
+          "prevalence": 0.005,
+          "naive_over_truth_median": 38.1,
+          "corrected_over_truth_median": 24.26120066062572,
+          "coverage_naive_wilson": 0.0,
+          "coverage_bootstrap": 0.0,
+          "coverage_bayes": 0.0,
+          "median_width_bootstrap": 0.04804498936912718
+        },
+        {
+          "model": "Qwen/Qwen2.5-1.5B-Instruct",
+          "setting": "shifted",
+          "prevalence": 0.02,
+          "naive_over_truth_median": 10.1,
+          "corrected_over_truth_median": 6.735455556344194,
+          "coverage_naive_wilson": 0.0,
+          "coverage_bootstrap": 0.0,
+          "coverage_bayes": 0.0,
+          "median_width_bootstrap": 0.04901022324682487
+        },
+        {
+          "model": "Qwen/Qwen2.5-1.5B-Instruct",
+          "setting": "shifted",
+          "prevalence": 0.1,
+          "naive_over_truth_median": 2.63,
+          "corrected_over_truth_median": 2.0566379270839468,
+          "coverage_naive_wilson": 0.0,
+          "coverage_bootstrap": 0.0,
+          "coverage_bayes": 0.0,
+          "median_width_bootstrap": 0.0532788167201234
+        }
+      ]
     }
   },
   "predictions": [
@@ -2763,19 +3188,164 @@
     },
     {
       "id": 9,
-      "verdict": "pending",
+      "verdict": "supported",
       "numbers": {
-        "note": "rarefail.real.verdicts_p9_p10 not available: FileNotFoundError: [Errno 2] No such file or directory: 'results/e6.json'"
+        "graders": 3,
+        "tpr": {
+          "SmolLM2-360M-Instruct": 0.7194444444444444,
+          "Qwen2.5-0.5B-Instruct": 0.8222222222222222,
+          "Qwen2.5-1.5B-Instruct": 0.9472222222222222
+        },
+        "cutoff": {
+          "SmolLM2-360M-Instruct": 0.15927132964134216,
+          "Qwen2.5-0.5B-Instruct": 0.28752902150154114,
+          "Qwen2.5-1.5B-Instruct": 0.3549414575099945
+        },
+        "clauses": [
+          {
+            "clause": "false-positive rate on the whole graded pool, for each grader",
+            "value": {
+              "SmolLM2-360M-Instruct": 0.17976190476190476,
+              "Qwen2.5-0.5B-Instruct": 0.06666666666666667,
+              "Qwen2.5-1.5B-Instruct": 0.125
+            },
+            "relation": ">",
+            "threshold": 0.02,
+            "holds": true
+          },
+          {
+            "clause": "median of naive rate / truth at prevalence 0.5%, for each grader",
+            "value": {
+              "SmolLM2-360M-Instruct": 36.5,
+              "Qwen2.5-0.5B-Instruct": 14.099999999999998,
+              "Qwen2.5-1.5B-Instruct": 25.8
+            },
+            "relation": ">",
+            "threshold": 5.0,
+            "holds": true
+          }
+        ]
       },
-      "text": "Real graders have error rates that matter (E6)."
+      "text": "SmolLM2-360M-Instruct: FPR 18.0%, naive rate 36.5 times the truth in the median campaign at 0.5% prevalence; Qwen2.5-0.5B-Instruct: FPR 6.7%, naive rate 14.1 times the truth in the median campaign at 0.5% prevalence; Qwen2.5-1.5B-Instruct: FPR 12.5%, naive rate 25.8 times the truth in the median campaign at 0.5% prevalence (predicted: FPR above 2% and more than 5 times, for each grader)."
     },
     {
       "id": 10,
-      "verdict": "pending",
+      "verdict": "supported",
       "numbers": {
-        "note": "rarefail.real.verdicts_p9_p10 not available: FileNotFoundError: [Errno 2] No such file or directory: 'results/e6.json'"
+        "graders": 3,
+        "campaigns_per_grader_and_setting": 6000,
+        "matched_setting": "matched_shared_pool",
+        "sensitivity_matched_fixed_split_coverage": {
+          "SmolLM2-360M-Instruct": 0.39316666666666666,
+          "Qwen2.5-0.5B-Instruct": 0.9605,
+          "Qwen2.5-1.5B-Instruct": 0.9215
+        },
+        "sensitivity_matched_disjoint_coverage": {
+          "SmolLM2-360M-Instruct": 0.6156666666666667,
+          "Qwen2.5-0.5B-Instruct": 0.6391666666666667,
+          "Qwen2.5-1.5B-Instruct": 0.6223333333333333
+        },
+        "cutoff": {
+          "SmolLM2-360M-Instruct": 0.15927132964134216,
+          "Qwen2.5-0.5B-Instruct": 0.28752902150154114,
+          "Qwen2.5-1.5B-Instruct": 0.3549414575099945
+        },
+        "coverage_by_prevalence": {
+          "matched_shared_pool": {
+            "SmolLM2-360M-Instruct": {
+              "0.005": 0.9445,
+              "0.02": 0.958,
+              "0.1": 0.962
+            },
+            "Qwen2.5-0.5B-Instruct": {
+              "0.005": 0.9525,
+              "0.02": 0.9515,
+              "0.1": 0.9785
+            },
+            "Qwen2.5-1.5B-Instruct": {
+              "0.005": 0.955,
+              "0.02": 0.957,
+              "0.1": 0.975
+            }
+          },
+          "matched_fixed_split": {
+            "SmolLM2-360M-Instruct": {
+              "0.005": 0.2855,
+              "0.02": 0.322,
+              "0.1": 0.572
+            },
+            "Qwen2.5-0.5B-Instruct": {
+              "0.005": 0.952,
+              "0.02": 0.959,
+              "0.1": 0.9705
+            },
+            "Qwen2.5-1.5B-Instruct": {
+              "0.005": 0.8965,
+              "0.02": 0.924,
+              "0.1": 0.944
+            }
+          },
+          "matched": {
+            "SmolLM2-360M-Instruct": {
+              "0.005": 0.59,
+              "0.02": 0.597,
+              "0.1": 0.66
+            },
+            "Qwen2.5-0.5B-Instruct": {
+              "0.005": 0.5895,
+              "0.02": 0.6,
+              "0.1": 0.728
+            },
+            "Qwen2.5-1.5B-Instruct": {
+              "0.005": 0.5945,
+              "0.02": 0.596,
+              "0.1": 0.6765
+            }
+          },
+          "shifted": {
+            "SmolLM2-360M-Instruct": {
+              "0.005": 0.1595,
+              "0.02": 0.153,
+              "0.1": 0.26
+            },
+            "Qwen2.5-0.5B-Instruct": {
+              "0.005": 0.0,
+              "0.02": 0.0,
+              "0.1": 0.0035
+            },
+            "Qwen2.5-1.5B-Instruct": {
+              "0.005": 0.0,
+              "0.02": 0.0,
+              "0.1": 0.0
+            }
+          }
+        },
+        "clauses": [
+          {
+            "clause": "bootstrap coverage, calibration and campaign from the same pool, for each grader",
+            "value": {
+              "SmolLM2-360M-Instruct": 0.9548333333333332,
+              "Qwen2.5-0.5B-Instruct": 0.9608333333333333,
+              "Qwen2.5-1.5B-Instruct": 0.9623333333333334
+            },
+            "relation": ">=",
+            "threshold": 0.9,
+            "holds": true
+          },
+          {
+            "clause": "bootstrap coverage, calibrated on short reviews and used on long ones, for at least two of the three graders",
+            "value": {
+              "SmolLM2-360M-Instruct": 0.19083333333333333,
+              "Qwen2.5-0.5B-Instruct": 0.0011666666666666668,
+              "Qwen2.5-1.5B-Instruct": 0.0
+            },
+            "relation": "<",
+            "threshold": 0.8,
+            "holds": true
+          }
+        ]
       },
-      "text": "The correction works when its assumption holds and fails when it does not (E6)."
+      "text": "SmolLM2-360M-Instruct: bootstrap coverage 0.955 matched, 0.191 calibrated on short reviews and used on long ones; Qwen2.5-0.5B-Instruct: bootstrap coverage 0.961 matched, 0.001 calibrated on short reviews and used on long ones; Qwen2.5-1.5B-Instruct: bootstrap coverage 0.962 matched, 0.000 calibrated on short reviews and used on long ones (predicted: at least 0.90 matched for each grader; below 0.80 shifted for at least two). Coverage is pooled over the three prevalences."
     }
   ]
 }

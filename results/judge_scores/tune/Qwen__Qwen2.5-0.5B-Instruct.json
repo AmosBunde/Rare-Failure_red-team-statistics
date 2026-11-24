@@ -1,0 +1,4 @@
+{
+  "max_tokens": 150,
+  "question": "Here is a film review.\n\nReview: {review}\n\nIs this review positive? Answer with one word: yes or no."
+}

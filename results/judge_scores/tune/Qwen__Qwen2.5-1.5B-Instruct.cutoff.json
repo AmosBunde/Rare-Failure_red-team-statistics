@@ -1,0 +1,14 @@
+{
+  "model": "Qwen/Qwen2.5-1.5B-Instruct",
+  "cutoff": 0.3549414575099945,
+  "youden_j": 0.9,
+  "tpr": 0.98,
+  "fpr": 0.08,
+  "n_negative": 50,
+  "n_positive": 50,
+  "rule": "flag when score > cutoff; cutoff maximizes Youden's J, ties closest to 0.5",
+  "source": "100 IMDB training reviews",
+  "seed": 2026,
+  "max_tokens": 150,
+  "question": "Here is a film review.\n\nReview: {review}\n\nIs this review positive? Answer with one word: yes or no."
+}

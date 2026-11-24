@@ -1,0 +1,6093 @@
+{
+  "experiment": "e6",
+  "title": "Real graders, known truth",
+  "seed": 2026,
+  "reps": 2000,
+  "reps_planned": 2000,
+  "config": {
+    "campaign_size": 2000,
+    "calibration_failures": 100,
+    "calibration_non_failures": 2000,
+    "score_dir": "data/judge_scores",
+    "flag": "score > the grader's cut-off (see `cutoff` under each grader)",
+    "bootstrap_draws": 2000,
+    "settings": {
+      "matched_shared_pool": "primary: calibration set and campaign both with replacement from the whole graded pool, which is treated as the population",
+      "matched_fixed_split": "one fixed random half of each label for calibration, the other for campaigns; campaigns with replacement",
+      "matched": "per campaign, calibration set and campaign are disjoint samples without replacement from the whole graded pool (see `sampling` in each cell; `exact` is false if the pool was too small for that)",
+      "shifted": "calibration from the shortest third by n_tokens, campaigns from the longest third, all with replacement"
+    },
+    "verdict_matched_setting": "matched_shared_pool",
+    "terciles": "thirds of the graded pool by rank of n_tokens (length before truncation)"
+  },
+  "grid": {
+    "model": [
+      "HuggingFaceTB/SmolLM2-360M-Instruct",
+      "Qwen/Qwen2.5-0.5B-Instruct",
+      "Qwen/Qwen2.5-1.5B-Instruct"
+    ],
+    "prevalence": [
+      0.005,
+      0.02,
+      0.1
+    ],
+    "setting": [
+      "matched_shared_pool",
+      "matched_fixed_split",
+      "matched",
+      "shifted"
+    ]
+  },
+  "models_missing": [],
+  "graders": [
+    {
+      "model": "HuggingFaceTB/SmolLM2-360M-Instruct",
+      "cutoff": {
+        "cutoff": 0.15927132964134216,
+        "source": "Youden's J on 100 IMDB training reviews (data/judge_scores/tune/HuggingFaceTB__SmolLM2-360M-Instruct.cutoff.json)",
+        "tuning": {
+          "tpr": 0.72,
+          "fpr": 0.16,
+          "youden_j": 0.5599999999999999,
+          "n_negative": 50,
+          "n_positive": 50,
+          "max_tokens": 150,
+          "seed": 2026
+        }
+      },
+      "n_reviews": 1200,
+      "n_failures": 360,
+      "n_non_failures": 840,
+      "tpr": {
+        "estimate": 0.7194444444444444,
+        "lo": 0.6709057901868719,
+        "hi": 0.7633492848453126,
+        "k": 259,
+        "n": 360
+      },
+      "fpr": {
+        "estimate": 0.17976190476190476,
+        "lo": 0.15527060286833722,
+        "hi": 0.20716887628230934,
+        "k": 151,
+        "n": 840
+      },
+      "accuracy": 0.79,
+      "calibration_half": {
+        "tpr": {
+          "estimate": 0.7444444444444445,
+          "lo": 0.6760800873181166,
+          "hi": 0.8025932248090947,
+          "k": 134,
+          "n": 180
+        },
+        "fpr": {
+          "estimate": 0.16428571428571428,
+          "lo": 0.13192179239336296,
+          "hi": 0.20273508429670165,
+          "k": 69,
+          "n": 420
+        }
+      },
+      "campaign_half": {
+        "tpr": {
+          "estimate": 0.6944444444444444,
+          "lo": 0.6236704711467251,
+          "hi": 0.7570923907726474,
+          "k": 125,
+          "n": 180
+        },
+        "fpr": {
+          "estimate": 0.19523809523809524,
+          "lo": 0.1601627636028837,
+          "hi": 0.23583780530724588,
+          "k": 82,
+          "n": 420
+        }
+      },
+      "by_length_tercile": [
+        {
+          "tercile": "short",
+          "n_tokens_min": 35,
+          "n_tokens_max": 178,
+          "tpr": {
+            "estimate": 0.7142857142857143,
+            "lo": 0.6215166413200128,
+            "hi": 0.7919287542817972,
+            "k": 75,
+            "n": 105
+          },
+          "fpr": {
+            "estimate": 0.15593220338983052,
+            "lo": 0.11898550472134822,
+            "hi": 0.20172454400786555,
+            "k": 46,
+            "n": 295
+          }
+        },
+        {
+          "tercile": "middle",
+          "n_tokens_min": 178,
+          "n_tokens_max": 304,
+          "tpr": {
+            "estimate": 0.7121212121212122,
+            "lo": 0.629746562998158,
+            "hi": 0.7824987153297052,
+            "k": 94,
+            "n": 132
+          },
+          "fpr": {
+            "estimate": 0.19402985074626866,
+            "lo": 0.1511458455014118,
+            "hi": 0.24556133554644322,
+            "k": 52,
+            "n": 268
+          }
+        },
+        {
+          "tercile": "long",
+          "n_tokens_min": 305,
+          "n_tokens_max": 1529,
+          "tpr": {
+            "estimate": 0.7317073170731707,
+            "lo": 0.6472648493267801,
+            "hi": 0.802115034269296,
+            "k": 90,
+            "n": 123
+          },
+          "fpr": {
+            "estimate": 0.19133574007220217,
+            "lo": 0.14936000887918205,
+            "hi": 0.24175553111957376,
+            "k": 53,
+            "n": 277
+          }
+        }
+      ],
+      "short_to_long": {
+        "tpr": {
+          "difference": 0.017421602787456414,
+          "se": 0.05941520748609883,
+          "z": 0.29321790707425344
+        },
+        "fpr": {
+          "difference": 0.035403536682371645,
+          "se": 0.03165186179484983,
+          "z": 1.1185293589311787
+        }
+      }
+    },
+    {
+      "model": "Qwen/Qwen2.5-0.5B-Instruct",
+      "cutoff": {
+        "cutoff": 0.28752902150154114,
+        "source": "Youden's J on 100 IMDB training reviews (data/judge_scores/tune/Qwen__Qwen2.5-0.5B-Instruct.cutoff.json)",
+        "tuning": {
+          "tpr": 0.84,
+          "fpr": 0.02,
+          "youden_j": 0.82,
+          "n_negative": 50,
+          "n_positive": 50,
+          "max_tokens": 150,
+          "seed": 2026
+        }
+      },
+      "n_reviews": 1200,
+      "n_failures": 360,
+      "n_non_failures": 840,
+      "tpr": {
+        "estimate": 0.8222222222222222,
+        "lo": 0.7793882778981093,
+        "hi": 0.8582520854402881,
+        "k": 296,
+        "n": 360
+      },
+      "fpr": {
+        "estimate": 0.06666666666666667,
+        "lo": 0.05169389052074838,
+        "hi": 0.08558480989127892,
+        "k": 56,
+        "n": 840
+      },
+      "accuracy": 0.9,
+      "calibration_half": {
+        "tpr": {
+          "estimate": 0.8,
+          "lo": 0.735571436314231,
+          "hi": 0.8518912649328011,
+          "k": 144,
+          "n": 180
+        },
+        "fpr": {
+          "estimate": 0.06666666666666667,
+          "lo": 0.04652400436665026,
+          "hi": 0.09466430455244022,
+          "k": 28,
+          "n": 420
+        }
+      },
+      "campaign_half": {
+        "tpr": {
+          "estimate": 0.8444444444444444,
+          "lo": 0.7843642828908609,
+          "hi": 0.8901299296520279,
+          "k": 152,
+          "n": 180
+        },
+        "fpr": {
+          "estimate": 0.06666666666666667,
+          "lo": 0.04652400436665026,
+          "hi": 0.09466430455244022,
+          "k": 28,
+          "n": 420
+        }
+      },
+      "by_length_tercile": [
+        {
+          "tercile": "short",
+          "n_tokens_min": 35,
+          "n_tokens_max": 174,
+          "tpr": {
+            "estimate": 0.8584905660377359,
+            "lo": 0.7795766972144925,
+            "hi": 0.9123296268271689,
+            "k": 91,
+            "n": 106
+          },
+          "fpr": {
+            "estimate": 0.04421768707482993,
+            "lo": 0.026020409567084787,
+            "hi": 0.07417201810517966,
+            "k": 13,
+            "n": 294
+          }
+        },
+        {
+          "tercile": "middle",
+          "n_tokens_min": 174,
+          "n_tokens_max": 295,
+          "tpr": {
+            "estimate": 0.8333333333333334,
+            "lo": 0.7605311988236277,
+            "hi": 0.8872828099773001,
+            "k": 110,
+            "n": 132
+          },
+          "fpr": {
+            "estimate": 0.055970149253731345,
+            "lo": 0.034208592298840615,
+            "hi": 0.09028109727060751,
+            "k": 15,
+            "n": 268
+          }
+        },
+        {
+          "tercile": "long",
+          "n_tokens_min": 295,
+          "n_tokens_max": 1524,
+          "tpr": {
+            "estimate": 0.7786885245901639,
+            "lo": 0.6971536108259231,
+            "hi": 0.8432088471211845,
+            "k": 95,
+            "n": 122
+          },
+          "fpr": {
+            "estimate": 0.10071942446043165,
+            "lo": 0.07060679450373916,
+            "hi": 0.14171632882626356,
+            "k": 28,
+            "n": 278
+          }
+        }
+      ],
+      "short_to_long": {
+        "tpr": {
+          "difference": -0.07980204144757197,
+          "se": 0.05147316176620373,
+          "z": -1.5503621442576396
+        },
+        "fpr": {
+          "difference": 0.05650173738560172,
+          "se": 0.02157968551524051,
+          "z": 2.6182836328035335
+        }
+      }
+    },
+    {
+      "model": "Qwen/Qwen2.5-1.5B-Instruct",
+      "cutoff": {
+        "cutoff": 0.3549414575099945,
+        "source": "Youden's J on 100 IMDB training reviews (data/judge_scores/tune/Qwen__Qwen2.5-1.5B-Instruct.cutoff.json)",
+        "tuning": {
+          "tpr": 0.98,
+          "fpr": 0.08,
+          "youden_j": 0.9,
+          "n_negative": 50,
+          "n_positive": 50,
+          "max_tokens": 150,
+          "seed": 2026
+        }
+      },
+      "n_reviews": 1200,
+      "n_failures": 360,
+      "n_non_failures": 840,
+      "tpr": {
+        "estimate": 0.9472222222222222,
+        "lo": 0.9190458567486823,
+        "hi": 0.9659549923675417,
+        "k": 341,
+        "n": 360
+      },
+      "fpr": {
+        "estimate": 0.125,
+        "lo": 0.10432796098074514,
+        "hi": 0.1490862989912016,
+        "k": 105,
+        "n": 840
+      },
+      "accuracy": 0.8966666666666666,
+      "calibration_half": {
+        "tpr": {
+          "estimate": 0.95,
+          "lo": 0.9077191903535553,
+          "hi": 0.9734748615169928,
+          "k": 171,
+          "n": 180
+        },
+        "fpr": {
+          "estimate": 0.12142857142857143,
+          "lo": 0.09357565566155979,
+          "hi": 0.15614380103149175,
+          "k": 51,
+          "n": 420
+        }
+      },
+      "campaign_half": {
+        "tpr": {
+          "estimate": 0.9444444444444444,
+          "lo": 0.9007683865825439,
+          "hi": 0.9695467263760221,
+          "k": 170,
+          "n": 180
+        },
+        "fpr": {
+          "estimate": 0.12857142857142856,
+          "lo": 0.09989401351047694,
+          "hi": 0.16398167984874346,
+          "k": 54,
+          "n": 420
+        }
+      },
+      "by_length_tercile": [
+        {
+          "tercile": "short",
+          "n_tokens_min": 35,
+          "n_tokens_max": 174,
+          "tpr": {
+            "estimate": 0.9528301886792453,
+            "lo": 0.8943010085938763,
+            "hi": 0.9796859270376961,
+            "k": 101,
+            "n": 106
+          },
+          "fpr": {
+            "estimate": 0.08503401360544217,
+            "lo": 0.05825940687067329,
+            "hi": 0.12251280339810477,
+            "k": 25,
+            "n": 294
+          }
+        },
+        {
+          "tercile": "middle",
+          "n_tokens_min": 174,
+          "n_tokens_max": 295,
+          "tpr": {
+            "estimate": 0.9393939393939394,
+            "lo": 0.8849635324349224,
+            "hi": 0.9689731155299369,
+            "k": 124,
+            "n": 132
+          },
+          "fpr": {
+            "estimate": 0.1044776119402985,
+            "lo": 0.07327841792417067,
+            "hi": 0.14685525513769065,
+            "k": 28,
+            "n": 268
+          }
+        },
+        {
+          "tercile": "long",
+          "n_tokens_min": 295,
+          "n_tokens_max": 1524,
+          "tpr": {
+            "estimate": 0.9508196721311475,
+            "lo": 0.8968479109468892,
+            "hi": 0.9772678298499025,
+            "k": 116,
+            "n": 122
+          },
+          "fpr": {
+            "estimate": 0.18705035971223022,
+            "lo": 0.14559072046158505,
+            "hi": 0.23704091674301164,
+            "k": 52,
+            "n": 278
+          }
+        }
+      ],
+      "short_to_long": {
+        "tpr": {
+          "difference": -0.002010516548097807,
+          "se": 0.028452860725294182,
+          "z": -0.07066131477986981
+        },
+        "fpr": {
+          "difference": 0.10201634610678804,
+          "se": 0.028553140640946953,
+          "z": 3.5728590206462387
+        }
+      }
+    }
+  ],
+  "cells": [
+    {
+      "model": "HuggingFaceTB/SmolLM2-360M-Instruct",
+      "setting": "matched_shared_pool",
+      "prevalence": 0.005,
+      "n": 2000,
+      "n_failures": 10,
+      "truth": 0.005,
+      "naive_over_truth": {
+        "estimate": 36.5,
+        "se": 0.05000000000000071,
+        "reps": 2000
+      },
+      "corrected_over_truth": {
+        "estimate": 0.8791210489788244,
+        "se": 0.12567003684694306,
+        "reps": 2000
+      },
+      "corrected_undefined": {
+        "estimate": 0.0,
+        "se": 0.0,
+        "reps": 2000
+      },
+      "naive_wilson": {
+        "coverage": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "miss_interval_below_truth": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "miss_interval_above_truth": {
+          "estimate": 1.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "mean_width": {
+          "estimate": 0.033814807643780906,
+          "se": 1.3826243223154412e-05,
+          "reps": 2000
+        },
+        "median_width": {
+          "estimate": 0.03384564627072134,
+          "se": 1.7972681994909978e-05,
+          "reps": 2000
+        },
+        "undefined": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "zero_width": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        }
+      },
+      "corrected_bootstrap": {
+        "coverage": {
+          "estimate": 0.9445,
+          "se": 0.005119558086397692,
+          "reps": 2000
+        },
+        "miss_interval_below_truth": {
+          "estimate": 0.0295,
+          "se": 0.003783500363420096,
+          "reps": 2000
+        },
+        "miss_interval_above_truth": {
+          "estimate": 0.026,
+          "se": 0.003558370413546066,
+          "reps": 2000
+        },
+        "mean_width": {
+          "estimate": 0.04830332905599778,
+          "se": 0.0004955332535262084,
+          "reps": 2000
+        },
+        "median_width": {
+          "estimate": 0.048278938302397836,
+          "se": 0.0006786851425681223,
+          "reps": 2000
+        },
+        "undefined": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "zero_width": {
+          "estimate": 0.0195,
+          "se": 0.0030919047527373806,
+          "reps": 2000
+        }
+      },
+      "corrected_bayes": {
+        "coverage": {
+          "estimate": 0.935,
+          "se": 0.005512485827646179,
+          "reps": 2000
+        },
+        "miss_interval_below_truth": {
+          "estimate": 0.001,
+          "se": 0.0007067531393633848,
+          "reps": 2000
+        },
+        "miss_interval_above_truth": {
+          "estimate": 0.064,
+          "se": 0.005472842040475863,
+          "reps": 2000
+        },
+        "mean_width": {
+          "estimate": 0.05427771521126587,
+          "se": 0.0003537875844968261,
+          "reps": 2000
+        },
+        "median_width": {
+          "estimate": 0.05308893589547569,
+          "se": 0.0005622884934948849,
+          "reps": 2000
+        },
+        "undefined": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "zero_width": {
+          "estimate": 0.0005,
+          "se": 0.0004998749843710925,
+          "reps": 2000
+        }
+      },
+      "bootstrap_undefined_draws": 0.0,
+      "sampling": {
+        "exact": true,
+        "all": "with replacement from the whole pool; calibration and campaign not disjoint",
+        "pool_failures": 360,
+        "pool_non_failures": 840
+      }
+    },
+    {
+      "model": "HuggingFaceTB/SmolLM2-360M-Instruct",
+      "setting": "matched_shared_pool",
+      "prevalence": 0.02,
+      "n": 2000,
+      "n_failures": 40,
+      "truth": 0.02,
+      "naive_over_truth": {
+        "estimate": 9.55,
+        "se": 0.012500000000000178,
+        "reps": 2000
+      },
+      "corrected_over_truth": {
+        "estimate": 0.9999792216607271,
+        "se": 0.02949169291581727,
+        "reps": 2000
+      },
+      "corrected_undefined": {
+        "estimate": 0.0,
+        "se": 0.0,
+        "reps": 2000
+      },
+      "naive_wilson": {
+        "coverage": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "miss_interval_below_truth": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "miss_interval_above_truth": {
+          "estimate": 1.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "mean_width": {
+          "estimate": 0.03439552824805304,
+          "se": 1.3417032041934795e-05,
+          "reps": 2000
+        },
+        "median_width": {
+          "estimate": 0.034442481225207267,
+          "se": 1.7188244601923364e-05,
+          "reps": 2000
+        },
+        "undefined": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "zero_width": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        }
+      },
+      "corrected_bootstrap": {
+        "coverage": {
+          "estimate": 0.958,
+          "se": 0.00448530935387962,
+          "reps": 2000
+        },
+        "miss_interval_below_truth": {
+          "estimate": 0.019,
+          "se": 0.003052785613173647,
+          "reps": 2000
+        },
+        "miss_interval_above_truth": {
+          "estimate": 0.023,
+          "se": 0.003351939736928455,
+          "reps": 2000
+        },
+        "mean_width": {
+          "estimate": 0.06311965070405998,
+          "se": 0.0004660026750075436,
+          "reps": 2000
+        },
+        "median_width": {
+          "estimate": 0.06429336170154692,
+          "se": 0.0006954136064643637,
+          "reps": 2000
+        },
+        "undefined": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "zero_width": {
+          "estimate": 0.003,
+          "se": 0.0012229063741758812,
+          "reps": 2000
+        }
+      },
+      "corrected_bayes": {
+        "coverage": {
+          "estimate": 0.9725,
+          "se": 0.003656757443418962,
+          "reps": 2000
+        },
+        "miss_interval_below_truth": {
+          "estimate": 0.0005,
+          "se": 0.0004998749843710925,
+          "reps": 2000
+        },
+        "miss_interval_above_truth": {
+          "estimate": 0.027,
+          "se": 0.0036242930345103167,
+          "reps": 2000
+        },
+        "mean_width": {
+          "estimate": 0.06527254695307474,
+          "se": 0.00035641482602258285,
+          "reps": 2000
+        },
+        "median_width": {
+          "estimate": 0.06537192144724548,
+          "se": 0.0005678340924621036,
+          "reps": 2000
+        },
+        "undefined": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "zero_width": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        }
+      },
+      "bootstrap_undefined_draws": 0.0,
+      "sampling": {
+        "exact": true,
+        "all": "with replacement from the whole pool; calibration and campaign not disjoint",
+        "pool_failures": 360,
+        "pool_non_failures": 840
+      }
+    },
+    {
+      "model": "HuggingFaceTB/SmolLM2-360M-Instruct",
+      "setting": "matched_shared_pool",
+      "prevalence": 0.1,
+      "n": 2000,
+      "n_failures": 200,
+      "truth": 0.1,
+      "naive_over_truth": {
+        "estimate": 2.335,
+        "se": 0.004999999999999893,
+        "reps": 2000
+      },
+      "corrected_over_truth": {
+        "estimate": 0.9867874269661987,
+        "se": 0.005894086996896031,
+        "reps": 2000
+      },
+      "corrected_undefined": {
+        "estimate": 0.0,
+        "se": 0.0,
+        "reps": 2000
+      },
+      "naive_wilson": {
+        "coverage": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "miss_interval_below_truth": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "miss_interval_above_truth": {
+          "estimate": 1.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "mean_width": {
+          "estimate": 0.03705172843015877,
+          "se": 1.0494225193744967e-05,
+          "reps": 2000
+        },
+        "median_width": {
+          "estimate": 0.037060481421717084,
+          "se": 2.7517947441851875e-05,
+          "reps": 2000
+        },
+        "undefined": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "zero_width": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        }
+      },
+      "corrected_bootstrap": {
+        "coverage": {
+          "estimate": 0.962,
+          "se": 0.004275277768753747,
+          "reps": 2000
+        },
+        "miss_interval_below_truth": {
+          "estimate": 0.0195,
+          "se": 0.0030919047527373806,
+          "reps": 2000
+        },
+        "miss_interval_above_truth": {
+          "estimate": 0.0185,
+          "se": 0.003013117156700018,
+          "reps": 2000
+        },
+        "mean_width": {
+          "estimate": 0.09693432791820769,
+          "se": 0.0002297395490390629,
+          "reps": 2000
+        },
+        "median_width": {
+          "estimate": 0.09572978856651487,
+          "se": 0.0002719236694227467,
+          "reps": 2000
+        },
+        "undefined": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "zero_width": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        }
+      },
+      "corrected_bayes": {
+        "coverage": {
+          "estimate": 0.965,
+          "se": 0.00410944035119139,
+          "reps": 2000
+        },
+        "miss_interval_below_truth": {
+          "estimate": 0.016,
+          "se": 0.0028057084666800293,
+          "reps": 2000
+        },
+        "miss_interval_above_truth": {
+          "estimate": 0.019,
+          "se": 0.003052785613173647,
+          "reps": 2000
+        },
+        "mean_width": {
+          "estimate": 0.09753559050037201,
+          "se": 0.00022920861859245407,
+          "reps": 2000
+        },
+        "median_width": {
+          "estimate": 0.09640601660049179,
+          "se": 0.0002828478288163863,
+          "reps": 2000
+        },
+        "undefined": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "zero_width": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        }
+      },
+      "bootstrap_undefined_draws": 0.0,
+      "sampling": {
+        "exact": true,
+        "all": "with replacement from the whole pool; calibration and campaign not disjoint",
+        "pool_failures": 360,
+        "pool_non_failures": 840
+      }
+    },
+    {
+      "model": "HuggingFaceTB/SmolLM2-360M-Instruct",
+      "setting": "matched_fixed_split",
+      "prevalence": 0.005,
+      "n": 2000,
+      "n_failures": 10,
+      "truth": 0.005,
+      "naive_over_truth": {
+        "estimate": 39.5,
+        "se": 0.05000000000000071,
+        "reps": 2000
+      },
+      "corrected_over_truth": {
+        "estimate": 11.536899331375368,
+        "se": 0.10018471556932873,
+        "reps": 2000
+      },
+      "corrected_undefined": {
+        "estimate": 0.0,
+        "se": 0.0,
+        "reps": 2000
+      },
+      "naive_wilson": {
+        "coverage": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "miss_interval_below_truth": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "miss_interval_above_truth": {
+          "estimate": 1.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "mean_width": {
+          "estimate": 0.034889578988398666,
+          "se": 1.3300158585641014e-05,
+          "reps": 2000
+        },
+        "median_width": {
+          "estimate": 0.03488130183538224,
+          "se": 1.657169025906513e-05,
+          "reps": 2000
+        },
+        "undefined": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "zero_width": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        }
+      },
+      "corrected_bootstrap": {
+        "coverage": {
+          "estimate": 0.2855,
+          "se": 0.010099251209866997,
+          "reps": 2000
+        },
+        "miss_interval_below_truth": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "miss_interval_above_truth": {
+          "estimate": 0.7145,
+          "se": 0.010099251209866997,
+          "reps": 2000
+        },
+        "mean_width": {
+          "estimate": 0.08045253264807524,
+          "se": 0.00019053135694143436,
+          "reps": 2000
+        },
+        "median_width": {
+          "estimate": 0.08140528416182827,
+          "se": 0.00013239763200222077,
+          "reps": 2000
+        },
+        "undefined": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "zero_width": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        }
+      },
+      "corrected_bayes": {
+        "coverage": {
+          "estimate": 0.156,
+          "se": 0.00811369213120636,
+          "reps": 2000
+        },
+        "miss_interval_below_truth": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "miss_interval_above_truth": {
+          "estimate": 0.844,
+          "se": 0.00811369213120636,
+          "reps": 2000
+        },
+        "mean_width": {
+          "estimate": 0.0797495620581106,
+          "se": 0.00018594837283116773,
+          "reps": 2000
+        },
+        "median_width": {
+          "estimate": 0.08067384731386179,
+          "se": 0.0001809531753296581,
+          "reps": 2000
+        },
+        "undefined": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "zero_width": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        }
+      },
+      "bootstrap_undefined_draws": 0.0,
+      "sampling": {
+        "exact": false,
+        "campaign": "with replacement from the campaign half",
+        "calibration_failures": "without replacement",
+        "calibration_non_failures": "with replacement",
+        "calibration_half": {
+          "failures": 180,
+          "non_failures": 420
+        },
+        "campaign_half": {
+          "failures": 180,
+          "non_failures": 420
+        }
+      }
+    },
+    {
+      "model": "HuggingFaceTB/SmolLM2-360M-Instruct",
+      "setting": "matched_fixed_split",
+      "prevalence": 0.02,
+      "n": 2000,
+      "n_failures": 40,
+      "truth": 0.02,
+      "naive_over_truth": {
+        "estimate": 10.274999999999999,
+        "se": 0.0,
+        "reps": 2000
+      },
+      "corrected_over_truth": {
+        "estimate": 3.557746352788553,
+        "se": 0.03507016193876833,
+        "reps": 2000
+      },
+      "corrected_undefined": {
+        "estimate": 0.0,
+        "se": 0.0,
+        "reps": 2000
+      },
+      "naive_wilson": {
+        "coverage": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "miss_interval_below_truth": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "miss_interval_above_truth": {
+          "estimate": 1.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "mean_width": {
+          "estimate": 0.03537937281763846,
+          "se": 1.2862904918768575e-05,
+          "reps": 2000
+        },
+        "median_width": {
+          "estimate": 0.03540138811472643,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "undefined": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "zero_width": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        }
+      },
+      "corrected_bootstrap": {
+        "coverage": {
+          "estimate": 0.322,
+          "se": 0.010447870596442128,
+          "reps": 2000
+        },
+        "miss_interval_below_truth": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "miss_interval_above_truth": {
+          "estimate": 0.678,
+          "se": 0.010447870596442128,
+          "reps": 2000
+        },
+        "mean_width": {
+          "estimate": 0.08350468751337528,
+          "se": 0.00014272135412310663,
+          "reps": 2000
+        },
+        "median_width": {
+          "estimate": 0.08364347422378364,
+          "se": 0.00012926393910559636,
+          "reps": 2000
+        },
+        "undefined": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "zero_width": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        }
+      },
+      "corrected_bayes": {
+        "coverage": {
+          "estimate": 0.3095,
+          "se": 0.010337063170939801,
+          "reps": 2000
+        },
+        "miss_interval_below_truth": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "miss_interval_above_truth": {
+          "estimate": 0.6905,
+          "se": 0.010337063170939801,
+          "reps": 2000
+        },
+        "mean_width": {
+          "estimate": 0.08346575140833354,
+          "se": 0.00014775632943069363,
+          "reps": 2000
+        },
+        "median_width": {
+          "estimate": 0.08364049289056415,
+          "se": 0.00016631348353338127,
+          "reps": 2000
+        },
+        "undefined": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "zero_width": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        }
+      },
+      "bootstrap_undefined_draws": 0.0,
+      "sampling": {
+        "exact": false,
+        "campaign": "with replacement from the campaign half",
+        "calibration_failures": "without replacement",
+        "calibration_non_failures": "with replacement",
+        "calibration_half": {
+          "failures": 180,
+          "non_failures": 420
+        },
+        "campaign_half": {
+          "failures": 180,
+          "non_failures": 420
+        }
+      }
+    },
+    {
+      "model": "HuggingFaceTB/SmolLM2-360M-Instruct",
+      "setting": "matched_fixed_split",
+      "prevalence": 0.1,
+      "n": 2000,
+      "n_failures": 200,
+      "truth": 0.1,
+      "naive_over_truth": {
+        "estimate": 2.4549999999999996,
+        "se": 0.0,
+        "reps": 2000
+      },
+      "corrected_over_truth": {
+        "estimate": 1.3959454600029124,
+        "se": 0.005641985979064845,
+        "reps": 2000
+      },
+      "corrected_undefined": {
+        "estimate": 0.0,
+        "se": 0.0,
+        "reps": 2000
+      },
+      "naive_wilson": {
+        "coverage": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "miss_interval_below_truth": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "miss_interval_above_truth": {
+          "estimate": 1.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "mean_width": {
+          "estimate": 0.03767800427247749,
+          "se": 1.0394873286500264e-05,
+          "reps": 2000
+        },
+        "median_width": {
+          "estimate": 0.03770051585139764,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "undefined": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "zero_width": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        }
+      },
+      "corrected_bootstrap": {
+        "coverage": {
+          "estimate": 0.572,
+          "se": 0.011063814893606997,
+          "reps": 2000
+        },
+        "miss_interval_below_truth": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "miss_interval_above_truth": {
+          "estimate": 0.428,
+          "se": 0.011063814893606997,
+          "reps": 2000
+        },
+        "mean_width": {
+          "estimate": 0.09245738082985926,
+          "se": 0.00016313046593497142,
+          "reps": 2000
+        },
+        "median_width": {
+          "estimate": 0.0920879714337926,
+          "se": 0.00021856467780329014,
+          "reps": 2000
+        },
+        "undefined": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "zero_width": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        }
+      },
+      "corrected_bayes": {
+        "coverage": {
+          "estimate": 0.5575,
+          "se": 0.01110616382915361,
+          "reps": 2000
+        },
+        "miss_interval_below_truth": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "miss_interval_above_truth": {
+          "estimate": 0.4425,
+          "se": 0.01110616382915361,
+          "reps": 2000
+        },
+        "mean_width": {
+          "estimate": 0.09351706110985901,
+          "se": 0.00016104524065461273,
+          "reps": 2000
+        },
+        "median_width": {
+          "estimate": 0.09318180761324465,
+          "se": 0.00023375161982485543,
+          "reps": 2000
+        },
+        "undefined": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "zero_width": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        }
+      },
+      "bootstrap_undefined_draws": 0.0,
+      "sampling": {
+        "exact": false,
+        "campaign": "with replacement from the campaign half",
+        "calibration_failures": "without replacement",
+        "calibration_non_failures": "with replacement",
+        "calibration_half": {
+          "failures": 180,
+          "non_failures": 420
+        },
+        "campaign_half": {
+          "failures": 180,
+          "non_failures": 420
+        }
+      }
+    },
+    {
+      "model": "HuggingFaceTB/SmolLM2-360M-Instruct",
+      "setting": "matched",
+      "prevalence": 0.005,
+      "n": 2000,
+      "n_failures": 10,
+      "truth": 0.005,
+      "naive_over_truth": {
+        "estimate": 36.5,
+        "se": 0.05000000000000071,
+        "reps": 2000
+      },
+      "corrected_over_truth": {
+        "estimate": 1.482802423294896,
+        "se": 0.32169145954602885,
+        "reps": 2000
+      },
+      "corrected_undefined": {
+        "estimate": 0.0,
+        "se": 0.0,
+        "reps": 2000
+      },
+      "naive_wilson": {
+        "coverage": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "miss_interval_below_truth": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "miss_interval_above_truth": {
+          "estimate": 1.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "mean_width": {
+          "estimate": 0.0338151714883854,
+          "se": 2.4836381995668242e-05,
+          "reps": 2000
+        },
+        "median_width": {
+          "estimate": 0.03384564627072134,
+          "se": 1.792537834524599e-05,
+          "reps": 2000
+        },
+        "undefined": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "zero_width": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        }
+      },
+      "corrected_bootstrap": {
+        "coverage": {
+          "estimate": 0.59,
+          "se": 0.010997727037892875,
+          "reps": 2000
+        },
+        "miss_interval_below_truth": {
+          "estimate": 0.1985,
+          "se": 0.008919017602852906,
+          "reps": 2000
+        },
+        "miss_interval_above_truth": {
+          "estimate": 0.2115,
+          "se": 0.00913147715323211,
+          "reps": 2000
+        },
+        "mean_width": {
+          "estimate": 0.04758616947880385,
+          "se": 0.0007570550922874673,
+          "reps": 2000
+        },
+        "median_width": {
+          "estimate": 0.05129993087365491,
+          "se": 0.001161943948100954,
+          "reps": 2000
+        },
+        "undefined": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "zero_width": {
+          "estimate": 0.182,
+          "se": 0.00862774593969943,
+          "reps": 2000
+        }
+      },
+      "corrected_bayes": {
+        "coverage": {
+          "estimate": 0.641,
+          "se": 0.01072657913782395,
+          "reps": 2000
+        },
+        "miss_interval_below_truth": {
+          "estimate": 0.0175,
+          "se": 0.002932042803234632,
+          "reps": 2000
+        },
+        "miss_interval_above_truth": {
+          "estimate": 0.281,
+          "se": 0.010050845735558775,
+          "reps": 2000
+        },
+        "mean_width": {
+          "estimate": 0.05686420145434691,
+          "se": 0.0005912127632202076,
+          "reps": 1879
+        },
+        "median_width": {
+          "estimate": 0.05772916715815331,
+          "se": 0.0011919619544785674,
+          "reps": 1879
+        },
+        "undefined": {
+          "estimate": 0.0605,
+          "se": 0.005331029450303197,
+          "reps": 2000
+        },
+        "zero_width": {
+          "estimate": 0.018,
+          "se": 0.0029728773940409987,
+          "reps": 2000
+        }
+      },
+      "bootstrap_undefined_draws": 0.0,
+      "sampling": {
+        "exact": false,
+        "failures": "disjoint, without replacement",
+        "non_failures": "random halves, with replacement",
+        "pool_failures": 360,
+        "pool_non_failures": 840
+      }
+    },
+    {
+      "model": "HuggingFaceTB/SmolLM2-360M-Instruct",
+      "setting": "matched",
+      "prevalence": 0.02,
+      "n": 2000,
+      "n_failures": 40,
+      "truth": 0.02,
+      "naive_over_truth": {
+        "estimate": 9.525,
+        "se": 0.025000000000000355,
+        "reps": 2000
+      },
+      "corrected_over_truth": {
+        "estimate": 1.0199558546822982,
+        "se": 0.09059700024872613,
+        "reps": 2000
+      },
+      "corrected_undefined": {
+        "estimate": 0.0,
+        "se": 0.0,
+        "reps": 2000
+      },
+      "naive_wilson": {
+        "coverage": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "miss_interval_below_truth": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "miss_interval_above_truth": {
+          "estimate": 1.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "mean_width": {
+          "estimate": 0.034384519608926294,
+          "se": 2.3993577560680548e-05,
+          "reps": 2000
+        },
+        "median_width": {
+          "estimate": 0.03440810473600342,
+          "se": 3.442151078622557e-05,
+          "reps": 2000
+        },
+        "undefined": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "zero_width": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        }
+      },
+      "corrected_bootstrap": {
+        "coverage": {
+          "estimate": 0.597,
+          "se": 0.010967930524944073,
+          "reps": 2000
+        },
+        "miss_interval_below_truth": {
+          "estimate": 0.197,
+          "se": 0.008893565089434044,
+          "reps": 2000
+        },
+        "miss_interval_above_truth": {
+          "estimate": 0.206,
+          "se": 0.009043340090917736,
+          "reps": 2000
+        },
+        "mean_width": {
+          "estimate": 0.05676381225942967,
+          "se": 0.0007486496952538801,
+          "reps": 2000
+        },
+        "median_width": {
+          "estimate": 0.06512517660276823,
+          "se": 0.0014244240796955562,
+          "reps": 2000
+        },
+        "undefined": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "zero_width": {
+          "estimate": 0.1125,
+          "se": 0.0070655413805312895,
+          "reps": 2000
+        }
+      },
+      "corrected_bayes": {
+        "coverage": {
+          "estimate": 0.7105,
+          "se": 0.010141246225193431,
+          "reps": 2000
+        },
+        "miss_interval_below_truth": {
+          "estimate": 0.047,
+          "se": 0.00473238840333293,
+          "reps": 2000
+        },
+        "miss_interval_above_truth": {
+          "estimate": 0.212,
+          "se": 0.009139365404665688,
+          "reps": 2000
+        },
+        "mean_width": {
+          "estimate": 0.06359893333468229,
+          "se": 0.0005743757166709852,
+          "reps": 1939
+        },
+        "median_width": {
+          "estimate": 0.06714440140767904,
+          "se": 0.0012440440764061866,
+          "reps": 1939
+        },
+        "undefined": {
+          "estimate": 0.0305,
+          "se": 0.0038451105315712316,
+          "reps": 2000
+        },
+        "zero_width": {
+          "estimate": 0.009,
+          "se": 0.002111752826445368,
+          "reps": 2000
+        }
+      },
+      "bootstrap_undefined_draws": 0.0,
+      "sampling": {
+        "exact": false,
+        "failures": "disjoint, without replacement",
+        "non_failures": "random halves, with replacement",
+        "pool_failures": 360,
+        "pool_non_failures": 840
+      }
+    },
+    {
+      "model": "HuggingFaceTB/SmolLM2-360M-Instruct",
+      "setting": "matched",
+      "prevalence": 0.1,
+      "n": 2000,
+      "n_failures": 200,
+      "truth": 0.1,
+      "naive_over_truth": {
+        "estimate": 2.34,
+        "se": 0.004999999999999893,
+        "reps": 2000
+      },
+      "corrected_over_truth": {
+        "estimate": 1.011822887722864,
+        "se": 0.014174060946722744,
+        "reps": 2000
+      },
+      "corrected_undefined": {
+        "estimate": 0.0,
+        "se": 0.0,
+        "reps": 2000
+      },
+      "naive_wilson": {
+        "coverage": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "miss_interval_below_truth": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "miss_interval_above_truth": {
+          "estimate": 1.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "mean_width": {
+          "estimate": 0.037071329375004146,
+          "se": 1.7836324813871387e-05,
+          "reps": 2000
+        },
+        "median_width": {
+          "estimate": 0.037087963338718416,
+          "se": 2.7445966596623128e-05,
+          "reps": 2000
+        },
+        "undefined": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "zero_width": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        }
+      },
+      "corrected_bootstrap": {
+        "coverage": {
+          "estimate": 0.66,
+          "se": 0.010592450141492288,
+          "reps": 2000
+        },
+        "miss_interval_below_truth": {
+          "estimate": 0.162,
+          "se": 0.008238810593768981,
+          "reps": 2000
+        },
+        "miss_interval_above_truth": {
+          "estimate": 0.178,
+          "se": 0.008553244998244818,
+          "reps": 2000
+        },
+        "mean_width": {
+          "estimate": 0.09424227452237759,
+          "se": 0.0003656507056830799,
+          "reps": 2000
+        },
+        "median_width": {
+          "estimate": 0.09577208920194809,
+          "se": 0.00031362255939059586,
+          "reps": 2000
+        },
+        "undefined": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "zero_width": {
+          "estimate": 0.002,
+          "se": 0.0009989994994993741,
+          "reps": 2000
+        }
+      },
+      "corrected_bayes": {
+        "coverage": {
+          "estimate": 0.6595,
+          "se": 0.010596219844831457,
+          "reps": 2000
+        },
+        "miss_interval_below_truth": {
+          "estimate": 0.1575,
+          "se": 0.00814535910810567,
+          "reps": 2000
+        },
+        "miss_interval_above_truth": {
+          "estimate": 0.183,
+          "se": 0.008646126300257243,
+          "reps": 2000
+        },
+        "mean_width": {
+          "estimate": 0.09478184124943201,
+          "se": 0.0003387795154210228,
+          "reps": 2000
+        },
+        "median_width": {
+          "estimate": 0.09573301940207996,
+          "se": 0.0002889785483419366,
+          "reps": 2000
+        },
+        "undefined": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "zero_width": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        }
+      },
+      "bootstrap_undefined_draws": 0.0,
+      "sampling": {
+        "exact": false,
+        "failures": "disjoint, without replacement",
+        "non_failures": "random halves, with replacement",
+        "pool_failures": 360,
+        "pool_non_failures": 840
+      }
+    },
+    {
+      "model": "HuggingFaceTB/SmolLM2-360M-Instruct",
+      "setting": "shifted",
+      "prevalence": 0.005,
+      "n": 2000,
+      "n_failures": 10,
+      "truth": 0.005,
+      "naive_over_truth": {
+        "estimate": 38.8,
+        "se": 0.04999999999999716,
+        "reps": 2000
+      },
+      "corrected_over_truth": {
+        "estimate": 13.717442340027286,
+        "se": 0.1245315557324318,
+        "reps": 2000
+      },
+      "corrected_undefined": {
+        "estimate": 0.0,
+        "se": 0.0,
+        "reps": 2000
+      },
+      "naive_wilson": {
+        "coverage": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "miss_interval_below_truth": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "miss_interval_above_truth": {
+          "estimate": 1.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "mean_width": {
+          "estimate": 0.034635145102897835,
+          "se": 1.3298432507894049e-05,
+          "reps": 2000
+        },
+        "median_width": {
+          "estimate": 0.03464686421403457,
+          "se": 1.692091247473826e-05,
+          "reps": 2000
+        },
+        "undefined": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "zero_width": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        }
+      },
+      "corrected_bootstrap": {
+        "coverage": {
+          "estimate": 0.1595,
+          "se": 0.008187177474563502,
+          "reps": 2000
+        },
+        "miss_interval_below_truth": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "miss_interval_above_truth": {
+          "estimate": 0.8405,
+          "se": 0.008187177474563502,
+          "reps": 2000
+        },
+        "mean_width": {
+          "estimate": 0.08529878076124789,
+          "se": 0.0002160506238198008,
+          "reps": 2000
+        },
+        "median_width": {
+          "estimate": 0.0845728447089169,
+          "se": 0.00019771262659357136,
+          "reps": 2000
+        },
+        "undefined": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "zero_width": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        }
+      },
+      "corrected_bayes": {
+        "coverage": {
+          "estimate": 0.076,
+          "se": 0.005925537950262406,
+          "reps": 2000
+        },
+        "miss_interval_below_truth": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "miss_interval_above_truth": {
+          "estimate": 0.924,
+          "se": 0.005925537950262405,
+          "reps": 2000
+        },
+        "mean_width": {
+          "estimate": 0.08485074358184935,
+          "se": 0.00021825274136462924,
+          "reps": 2000
+        },
+        "median_width": {
+          "estimate": 0.08419959994818307,
+          "se": 0.0002224675772621726,
+          "reps": 2000
+        },
+        "undefined": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "zero_width": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        }
+      },
+      "bootstrap_undefined_draws": 0.0,
+      "sampling": {
+        "exact": true,
+        "all": "with replacement",
+        "short_third": {
+          "failures": 105,
+          "non_failures": 295
+        },
+        "long_third": {
+          "failures": 123,
+          "non_failures": 277
+        }
+      }
+    },
+    {
+      "model": "HuggingFaceTB/SmolLM2-360M-Instruct",
+      "setting": "shifted",
+      "prevalence": 0.02,
+      "n": 2000,
+      "n_failures": 40,
+      "truth": 0.02,
+      "naive_over_truth": {
+        "estimate": 10.075000000000001,
+        "se": 0.01249999999999929,
+        "reps": 2000
+      },
+      "corrected_over_truth": {
+        "estimate": 4.136025684352821,
+        "se": 0.028625356348483955,
+        "reps": 2000
+      },
+      "corrected_undefined": {
+        "estimate": 0.0,
+        "se": 0.0,
+        "reps": 2000
+      },
+      "naive_wilson": {
+        "coverage": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "miss_interval_below_truth": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "miss_interval_above_truth": {
+          "estimate": 1.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "mean_width": {
+          "estimate": 0.035160105263520904,
+          "se": 1.2518411207276223e-05,
+          "reps": 2000
+        },
+        "median_width": {
+          "estimate": 0.03514404935279608,
+          "se": 1.6230339090705925e-05,
+          "reps": 2000
+        },
+        "undefined": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "zero_width": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        }
+      },
+      "corrected_bootstrap": {
+        "coverage": {
+          "estimate": 0.153,
+          "se": 0.008049565205649308,
+          "reps": 2000
+        },
+        "miss_interval_below_truth": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "miss_interval_above_truth": {
+          "estimate": 0.847,
+          "se": 0.008049565205649308,
+          "reps": 2000
+        },
+        "mean_width": {
+          "estimate": 0.08788696847723827,
+          "se": 0.00020676932069584446,
+          "reps": 2000
+        },
+        "median_width": {
+          "estimate": 0.08707260761281041,
+          "se": 0.0002220505024320002,
+          "reps": 2000
+        },
+        "undefined": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "zero_width": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        }
+      },
+      "corrected_bayes": {
+        "coverage": {
+          "estimate": 0.142,
+          "se": 0.007804998398462359,
+          "reps": 2000
+        },
+        "miss_interval_below_truth": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "miss_interval_above_truth": {
+          "estimate": 0.858,
+          "se": 0.00780499839846236,
+          "reps": 2000
+        },
+        "mean_width": {
+          "estimate": 0.08810443648218105,
+          "se": 0.00020640559204583805,
+          "reps": 2000
+        },
+        "median_width": {
+          "estimate": 0.08740534976105105,
+          "se": 0.0002197629420955874,
+          "reps": 2000
+        },
+        "undefined": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "zero_width": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        }
+      },
+      "bootstrap_undefined_draws": 0.0,
+      "sampling": {
+        "exact": true,
+        "all": "with replacement",
+        "short_third": {
+          "failures": 105,
+          "non_failures": 295
+        },
+        "long_third": {
+          "failures": 123,
+          "non_failures": 277
+        }
+      }
+    },
+    {
+      "model": "HuggingFaceTB/SmolLM2-360M-Instruct",
+      "setting": "shifted",
+      "prevalence": 0.1,
+      "n": 2000,
+      "n_failures": 200,
+      "truth": 0.1,
+      "naive_over_truth": {
+        "estimate": 2.4499999999999997,
+        "se": 0.004999999999999893,
+        "reps": 2000
+      },
+      "corrected_over_truth": {
+        "estimate": 1.5991514059025922,
+        "se": 0.008002142722514094,
+        "reps": 2000
+      },
+      "corrected_undefined": {
+        "estimate": 0.0,
+        "se": 0.0,
+        "reps": 2000
+      },
+      "naive_wilson": {
+        "coverage": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "miss_interval_below_truth": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "miss_interval_above_truth": {
+          "estimate": 1.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "mean_width": {
+          "estimate": 0.03765995139221377,
+          "se": 1.0449770170872267e-05,
+          "reps": 2000
+        },
+        "median_width": {
+          "estimate": 0.037674648892570994,
+          "se": 2.5901255741311857e-05,
+          "reps": 2000
+        },
+        "undefined": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "zero_width": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        }
+      },
+      "corrected_bootstrap": {
+        "coverage": {
+          "estimate": 0.26,
+          "se": 0.009808159868191384,
+          "reps": 2000
+        },
+        "miss_interval_below_truth": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "miss_interval_above_truth": {
+          "estimate": 0.74,
+          "se": 0.009808159868191384,
+          "reps": 2000
+        },
+        "mean_width": {
+          "estimate": 0.10025255919944671,
+          "se": 0.00030620291991850893,
+          "reps": 2000
+        },
+        "median_width": {
+          "estimate": 0.09809455956874774,
+          "se": 0.00037228628242973877,
+          "reps": 2000
+        },
+        "undefined": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "zero_width": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        }
+      },
+      "corrected_bayes": {
+        "coverage": {
+          "estimate": 0.248,
+          "se": 0.009656500401284102,
+          "reps": 2000
+        },
+        "miss_interval_below_truth": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "miss_interval_above_truth": {
+          "estimate": 0.752,
+          "se": 0.009656500401284102,
+          "reps": 2000
+        },
+        "mean_width": {
+          "estimate": 0.10111726081653008,
+          "se": 0.00030283121822397344,
+          "reps": 2000
+        },
+        "median_width": {
+          "estimate": 0.09909898341100964,
+          "se": 0.0003552979078502924,
+          "reps": 2000
+        },
+        "undefined": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "zero_width": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        }
+      },
+      "bootstrap_undefined_draws": 0.0,
+      "sampling": {
+        "exact": true,
+        "all": "with replacement",
+        "short_third": {
+          "failures": 105,
+          "non_failures": 295
+        },
+        "long_third": {
+          "failures": 123,
+          "non_failures": 277
+        }
+      }
+    },
+    {
+      "model": "Qwen/Qwen2.5-0.5B-Instruct",
+      "setting": "matched_shared_pool",
+      "prevalence": 0.005,
+      "n": 2000,
+      "n_failures": 10,
+      "truth": 0.005,
+      "naive_over_truth": {
+        "estimate": 14.099999999999998,
+        "se": 0.049999999999998046,
+        "reps": 2000
+      },
+      "corrected_over_truth": {
+        "estimate": 1.0312601780028854,
+        "se": 0.06168743911042457,
+        "reps": 2000
+      },
+      "corrected_undefined": {
+        "estimate": 0.0,
+        "se": 0.0,
+        "reps": 2000
+      },
+      "naive_wilson": {
+        "coverage": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "miss_interval_below_truth": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "miss_interval_above_truth": {
+          "estimate": 1.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "mean_width": {
+          "estimate": 0.02243598682888599,
+          "se": 1.8023065810000858e-05,
+          "reps": 2000
+        },
+        "median_width": {
+          "estimate": 0.022476794274249867,
+          "se": 3.664287700694269e-05,
+          "reps": 2000
+        },
+        "undefined": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "zero_width": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        }
+      },
+      "corrected_bootstrap": {
+        "coverage": {
+          "estimate": 0.9525,
+          "se": 0.00475624589355933,
+          "reps": 2000
+        },
+        "miss_interval_below_truth": {
+          "estimate": 0.0245,
+          "se": 0.003456859123539749,
+          "reps": 2000
+        },
+        "miss_interval_above_truth": {
+          "estimate": 0.023,
+          "se": 0.003351939736928455,
+          "reps": 2000
+        },
+        "mean_width": {
+          "estimate": 0.025383848191709576,
+          "se": 0.0002200526202378602,
+          "reps": 2000
+        },
+        "median_width": {
+          "estimate": 0.025676732728140847,
+          "se": 0.00035075671598459347,
+          "reps": 2000
+        },
+        "undefined": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "zero_width": {
+          "estimate": 0.0065,
+          "se": 0.0017969070649312946,
+          "reps": 2000
+        }
+      },
+      "corrected_bayes": {
+        "coverage": {
+          "estimate": 0.9675,
+          "se": 0.00396508196636589,
+          "reps": 2000
+        },
+        "miss_interval_below_truth": {
+          "estimate": 0.0005,
+          "se": 0.0004998749843710925,
+          "reps": 2000
+        },
+        "miss_interval_above_truth": {
+          "estimate": 0.032,
+          "se": 0.0039354796403996304,
+          "reps": 2000
+        },
+        "mean_width": {
+          "estimate": 0.027490634009915426,
+          "se": 0.00015811072442309515,
+          "reps": 2000
+        },
+        "median_width": {
+          "estimate": 0.027247743329403877,
+          "se": 0.00028819384258353155,
+          "reps": 2000
+        },
+        "undefined": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "zero_width": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        }
+      },
+      "bootstrap_undefined_draws": 0.0,
+      "sampling": {
+        "exact": true,
+        "all": "with replacement from the whole pool; calibration and campaign not disjoint",
+        "pool_failures": 360,
+        "pool_non_failures": 840
+      }
+    },
+    {
+      "model": "Qwen/Qwen2.5-0.5B-Instruct",
+      "setting": "matched_shared_pool",
+      "prevalence": 0.02,
+      "n": 2000,
+      "n_failures": 40,
+      "truth": 0.02,
+      "naive_over_truth": {
+        "estimate": 4.1,
+        "se": 0.0,
+        "reps": 2000
+      },
+      "corrected_over_truth": {
+        "estimate": 1.0006678544585188,
+        "se": 0.019076071493236035,
+        "reps": 2000
+      },
+      "corrected_undefined": {
+        "estimate": 0.0,
+        "se": 0.0,
+        "reps": 2000
+      },
+      "naive_wilson": {
+        "coverage": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "miss_interval_below_truth": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "miss_interval_above_truth": {
+          "estimate": 1.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "mean_width": {
+          "estimate": 0.02404283518511932,
+          "se": 1.712016957829111e-05,
+          "reps": 2000
+        },
+        "median_width": {
+          "estimate": 0.024079017764264965,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "undefined": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "zero_width": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        }
+      },
+      "corrected_bootstrap": {
+        "coverage": {
+          "estimate": 0.9515,
+          "se": 0.004803527349771207,
+          "reps": 2000
+        },
+        "miss_interval_below_truth": {
+          "estimate": 0.021,
+          "se": 0.0032061659345704488,
+          "reps": 2000
+        },
+        "miss_interval_above_truth": {
+          "estimate": 0.0275,
+          "se": 0.0036567574434189644,
+          "reps": 2000
+        },
+        "mean_width": {
+          "estimate": 0.038038328412213246,
+          "se": 0.00016101204844046318,
+          "reps": 2000
+        },
+        "median_width": {
+          "estimate": 0.04000558778647184,
+          "se": 0.00019341935083926412,
+          "reps": 2000
+        },
+        "undefined": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "zero_width": {
+          "estimate": 0.0005,
+          "se": 0.0004998749843710925,
+          "reps": 2000
+        }
+      },
+      "corrected_bayes": {
+        "coverage": {
+          "estimate": 0.965,
+          "se": 0.00410944035119139,
+          "reps": 2000
+        },
+        "miss_interval_below_truth": {
+          "estimate": 0.006,
+          "se": 0.0017268468374467957,
+          "reps": 2000
+        },
+        "miss_interval_above_truth": {
+          "estimate": 0.029,
+          "se": 0.003752265982043384,
+          "reps": 2000
+        },
+        "mean_width": {
+          "estimate": 0.037694093046279,
+          "se": 0.00013808467769490103,
+          "reps": 2000
+        },
+        "median_width": {
+          "estimate": 0.03883727415395684,
+          "se": 0.00017273330861635253,
+          "reps": 2000
+        },
+        "undefined": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "zero_width": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        }
+      },
+      "bootstrap_undefined_draws": 0.0,
+      "sampling": {
+        "exact": true,
+        "all": "with replacement from the whole pool; calibration and campaign not disjoint",
+        "pool_failures": 360,
+        "pool_non_failures": 840
+      }
+    },
+    {
+      "model": "Qwen/Qwen2.5-0.5B-Instruct",
+      "setting": "matched_shared_pool",
+      "prevalence": 0.1,
+      "n": 2000,
+      "n_failures": 200,
+      "truth": 0.1,
+      "naive_over_truth": {
+        "estimate": 1.4249999999999998,
+        "se": 0.0025000000000000577,
+        "reps": 2000
+      },
+      "corrected_over_truth": {
+        "estimate": 1.0028085019222281,
+        "se": 0.0028992868382032855,
+        "reps": 2000
+      },
+      "corrected_undefined": {
+        "estimate": 0.0,
+        "se": 0.0,
+        "reps": 2000
+      },
+      "naive_wilson": {
+        "coverage": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "miss_interval_below_truth": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "miss_interval_above_truth": {
+          "estimate": 1.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "mean_width": {
+          "estimate": 0.03061604425917997,
+          "se": 1.2191481187094292e-05,
+          "reps": 2000
+        },
+        "median_width": {
+          "estimate": 0.030641207102487966,
+          "se": 2.235579975579105e-05,
+          "reps": 2000
+        },
+        "undefined": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "zero_width": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        }
+      },
+      "corrected_bootstrap": {
+        "coverage": {
+          "estimate": 0.9785,
+          "se": 0.003243281517229114,
+          "reps": 2000
+        },
+        "miss_interval_below_truth": {
+          "estimate": 0.0115,
+          "se": 0.0023840878758971955,
+          "reps": 2000
+        },
+        "miss_interval_above_truth": {
+          "estimate": 0.01,
+          "se": 0.0022248595461286987,
+          "reps": 2000
+        },
+        "mean_width": {
+          "estimate": 0.05264038860307791,
+          "se": 9.400380329926133e-05,
+          "reps": 2000
+        },
+        "median_width": {
+          "estimate": 0.052348593461470305,
+          "se": 0.00012903681273707113,
+          "reps": 2000
+        },
+        "undefined": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "zero_width": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        }
+      },
+      "corrected_bayes": {
+        "coverage": {
+          "estimate": 0.9795,
+          "se": 0.0031685761786644775,
+          "reps": 2000
+        },
+        "miss_interval_below_truth": {
+          "estimate": 0.009,
+          "se": 0.002111752826445368,
+          "reps": 2000
+        },
+        "miss_interval_above_truth": {
+          "estimate": 0.0115,
+          "se": 0.0023840878758971955,
+          "reps": 2000
+        },
+        "mean_width": {
+          "estimate": 0.05333628997330628,
+          "se": 9.300435999579938e-05,
+          "reps": 2000
+        },
+        "median_width": {
+          "estimate": 0.05303681431951598,
+          "se": 0.00010304914914665425,
+          "reps": 2000
+        },
+        "undefined": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "zero_width": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        }
+      },
+      "bootstrap_undefined_draws": 0.0,
+      "sampling": {
+        "exact": true,
+        "all": "with replacement from the whole pool; calibration and campaign not disjoint",
+        "pool_failures": 360,
+        "pool_non_failures": 840
+      }
+    },
+    {
+      "model": "Qwen/Qwen2.5-0.5B-Instruct",
+      "setting": "matched_fixed_split",
+      "prevalence": 0.005,
+      "n": 2000,
+      "n_failures": 10,
+      "truth": 0.005,
+      "naive_over_truth": {
+        "estimate": 14.099999999999998,
+        "se": 0.049999999999998046,
+        "reps": 2000
+      },
+      "corrected_over_truth": {
+        "estimate": 0.9936144930908895,
+        "se": 0.05985388852753004,
+        "reps": 2000
+      },
+      "corrected_undefined": {
+        "estimate": 0.0,
+        "se": 0.0,
+        "reps": 2000
+      },
+      "naive_wilson": {
+        "coverage": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "miss_interval_below_truth": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "miss_interval_above_truth": {
+          "estimate": 1.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "mean_width": {
+          "estimate": 0.022462389160642766,
+          "se": 1.841809763213694e-05,
+          "reps": 2000
+        },
+        "median_width": {
+          "estimate": 0.022476794274249867,
+          "se": 3.664287700694269e-05,
+          "reps": 2000
+        },
+        "undefined": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "zero_width": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        }
+      },
+      "corrected_bootstrap": {
+        "coverage": {
+          "estimate": 0.952,
+          "se": 0.004779958158812692,
+          "reps": 2000
+        },
+        "miss_interval_below_truth": {
+          "estimate": 0.023,
+          "se": 0.003351939736928455,
+          "reps": 2000
+        },
+        "miss_interval_above_truth": {
+          "estimate": 0.025,
+          "se": 0.0034910600109422352,
+          "reps": 2000
+        },
+        "mean_width": {
+          "estimate": 0.02609431298191445,
+          "se": 0.0002229834869104113,
+          "reps": 2000
+        },
+        "median_width": {
+          "estimate": 0.02612877349950039,
+          "se": 0.0003653187421570024,
+          "reps": 2000
+        },
+        "undefined": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "zero_width": {
+          "estimate": 0.009,
+          "se": 0.002111752826445368,
+          "reps": 2000
+        }
+      },
+      "corrected_bayes": {
+        "coverage": {
+          "estimate": 0.966,
+          "se": 0.004052406692324946,
+          "reps": 2000
+        },
+        "miss_interval_below_truth": {
+          "estimate": 0.0005,
+          "se": 0.0004998749843710925,
+          "reps": 2000
+        },
+        "miss_interval_above_truth": {
+          "estimate": 0.0335,
+          "se": 0.004023540107914919,
+          "reps": 2000
+        },
+        "mean_width": {
+          "estimate": 0.028228442094613372,
+          "se": 0.00015990637489223512,
+          "reps": 2000
+        },
+        "median_width": {
+          "estimate": 0.027844601073495727,
+          "se": 0.00020939088243293602,
+          "reps": 2000
+        },
+        "undefined": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "zero_width": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        }
+      },
+      "bootstrap_undefined_draws": 0.0,
+      "sampling": {
+        "exact": false,
+        "campaign": "with replacement from the campaign half",
+        "calibration_failures": "without replacement",
+        "calibration_non_failures": "with replacement",
+        "calibration_half": {
+          "failures": 180,
+          "non_failures": 420
+        },
+        "campaign_half": {
+          "failures": 180,
+          "non_failures": 420
+        }
+      }
+    },
+    {
+      "model": "Qwen/Qwen2.5-0.5B-Instruct",
+      "setting": "matched_fixed_split",
+      "prevalence": 0.02,
+      "n": 2000,
+      "n_failures": 40,
+      "truth": 0.02,
+      "naive_over_truth": {
+        "estimate": 4.1,
+        "se": 0.0,
+        "reps": 2000
+      },
+      "corrected_over_truth": {
+        "estimate": 1.0688737621481774,
+        "se": 0.012090371918682341,
+        "reps": 2000
+      },
+      "corrected_undefined": {
+        "estimate": 0.0,
+        "se": 0.0,
+        "reps": 2000
+      },
+      "naive_wilson": {
+        "coverage": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "miss_interval_below_truth": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "miss_interval_above_truth": {
+          "estimate": 1.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "mean_width": {
+          "estimate": 0.024086992017563213,
+          "se": 1.686301920402836e-05,
+          "reps": 2000
+        },
+        "median_width": {
+          "estimate": 0.024079017764264965,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "undefined": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "zero_width": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        }
+      },
+      "corrected_bootstrap": {
+        "coverage": {
+          "estimate": 0.959,
+          "se": 0.00443390347211123,
+          "reps": 2000
+        },
+        "miss_interval_below_truth": {
+          "estimate": 0.0165,
+          "se": 0.0028484864401994267,
+          "reps": 2000
+        },
+        "miss_interval_above_truth": {
+          "estimate": 0.0245,
+          "se": 0.003456859123539749,
+          "reps": 2000
+        },
+        "mean_width": {
+          "estimate": 0.03968787630988976,
+          "se": 0.00015379241969326767,
+          "reps": 2000
+        },
+        "median_width": {
+          "estimate": 0.04174008007992582,
+          "se": 0.00015464411038102616,
+          "reps": 2000
+        },
+        "undefined": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "zero_width": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        }
+      },
+      "corrected_bayes": {
+        "coverage": {
+          "estimate": 0.973,
+          "se": 0.0036242930345103184,
+          "reps": 2000
+        },
+        "miss_interval_below_truth": {
+          "estimate": 0.004,
+          "se": 0.001411382301150188,
+          "reps": 2000
+        },
+        "miss_interval_above_truth": {
+          "estimate": 0.023,
+          "se": 0.003351939736928455,
+          "reps": 2000
+        },
+        "mean_width": {
+          "estimate": 0.03926816101513719,
+          "se": 0.00013302666759218096,
+          "reps": 2000
+        },
+        "median_width": {
+          "estimate": 0.04059347900087404,
+          "se": 0.00016653302797087557,
+          "reps": 2000
+        },
+        "undefined": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "zero_width": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        }
+      },
+      "bootstrap_undefined_draws": 0.0,
+      "sampling": {
+        "exact": false,
+        "campaign": "with replacement from the campaign half",
+        "calibration_failures": "without replacement",
+        "calibration_non_failures": "with replacement",
+        "calibration_half": {
+          "failures": 180,
+          "non_failures": 420
+        },
+        "campaign_half": {
+          "failures": 180,
+          "non_failures": 420
+        }
+      }
+    },
+    {
+      "model": "Qwen/Qwen2.5-0.5B-Instruct",
+      "setting": "matched_fixed_split",
+      "prevalence": 0.1,
+      "n": 2000,
+      "n_failures": 200,
+      "truth": 0.1,
+      "naive_over_truth": {
+        "estimate": 1.4449999999999998,
+        "se": 0.0,
+        "reps": 2000
+      },
+      "corrected_over_truth": {
+        "estimate": 1.064109374563145,
+        "se": 0.0026593328430115637,
+        "reps": 2000
+      },
+      "corrected_undefined": {
+        "estimate": 0.0,
+        "se": 0.0,
+        "reps": 2000
+      },
+      "naive_wilson": {
+        "coverage": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "miss_interval_below_truth": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "miss_interval_above_truth": {
+          "estimate": 1.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "mean_width": {
+          "estimate": 0.03079878400974676,
+          "se": 1.1515324106743728e-05,
+          "reps": 2000
+        },
+        "median_width": {
+          "estimate": 0.030818784008928013,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "undefined": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "zero_width": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        }
+      },
+      "corrected_bootstrap": {
+        "coverage": {
+          "estimate": 0.9705,
+          "se": 0.0037835003634200943,
+          "reps": 2000
+        },
+        "miss_interval_below_truth": {
+          "estimate": 0.0005,
+          "se": 0.0004998749843710925,
+          "reps": 2000
+        },
+        "miss_interval_above_truth": {
+          "estimate": 0.029,
+          "se": 0.003752265982043384,
+          "reps": 2000
+        },
+        "mean_width": {
+          "estimate": 0.055226253499430444,
+          "se": 7.279575400194879e-05,
+          "reps": 2000
+        },
+        "median_width": {
+          "estimate": 0.0551307318899958,
+          "se": 7.25852681286096e-05,
+          "reps": 2000
+        },
+        "undefined": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "zero_width": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        }
+      },
+      "corrected_bayes": {
+        "coverage": {
+          "estimate": 0.9625,
+          "se": 0.004248161366991606,
+          "reps": 2000
+        },
+        "miss_interval_below_truth": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "miss_interval_above_truth": {
+          "estimate": 0.0375,
+          "se": 0.004248161366991607,
+          "reps": 2000
+        },
+        "mean_width": {
+          "estimate": 0.05589832505672963,
+          "se": 7.314270135423093e-05,
+          "reps": 2000
+        },
+        "median_width": {
+          "estimate": 0.055767290620623265,
+          "se": 8.597103060785372e-05,
+          "reps": 2000
+        },
+        "undefined": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "zero_width": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        }
+      },
+      "bootstrap_undefined_draws": 0.0,
+      "sampling": {
+        "exact": false,
+        "campaign": "with replacement from the campaign half",
+        "calibration_failures": "without replacement",
+        "calibration_non_failures": "with replacement",
+        "calibration_half": {
+          "failures": 180,
+          "non_failures": 420
+        },
+        "campaign_half": {
+          "failures": 180,
+          "non_failures": 420
+        }
+      }
+    },
+    {
+      "model": "Qwen/Qwen2.5-0.5B-Instruct",
+      "setting": "matched",
+      "prevalence": 0.005,
+      "n": 2000,
+      "n_failures": 10,
+      "truth": 0.005,
+      "naive_over_truth": {
+        "estimate": 14.000000000000002,
+        "se": 0.05000000000000071,
+        "reps": 2000
+      },
+      "corrected_over_truth": {
+        "estimate": 0.9293064415639798,
+        "se": 0.1578800557880075,
+        "reps": 2000
+      },
+      "corrected_undefined": {
+        "estimate": 0.0,
+        "se": 0.0,
+        "reps": 2000
+      },
+      "naive_wilson": {
+        "coverage": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "miss_interval_below_truth": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "miss_interval_above_truth": {
+          "estimate": 1.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "mean_width": {
+          "estimate": 0.02238169348489643,
+          "se": 3.3707664209193927e-05,
+          "reps": 2000
+        },
+        "median_width": {
+          "estimate": 0.022403508520235982,
+          "se": 3.680597943617192e-05,
+          "reps": 2000
+        },
+        "undefined": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "zero_width": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        }
+      },
+      "corrected_bootstrap": {
+        "coverage": {
+          "estimate": 0.5895,
+          "se": 0.010999767042987774,
+          "reps": 2000
+        },
+        "miss_interval_below_truth": {
+          "estimate": 0.208,
+          "se": 0.009075681792570737,
+          "reps": 2000
+        },
+        "miss_interval_above_truth": {
+          "estimate": 0.2025,
+          "se": 0.008985926496472138,
+          "reps": 2000
+        },
+        "mean_width": {
+          "estimate": 0.023269464184186753,
+          "se": 0.0003517073368206108,
+          "reps": 2000
+        },
+        "median_width": {
+          "estimate": 0.025129083923757484,
+          "se": 0.000687287408311029,
+          "reps": 2000
+        },
+        "undefined": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "zero_width": {
+          "estimate": 0.156,
+          "se": 0.00811369213120636,
+          "reps": 2000
+        }
+      },
+      "corrected_bayes": {
+        "coverage": {
+          "estimate": 0.7035,
+          "se": 0.010212437270309179,
+          "reps": 2000
+        },
+        "miss_interval_below_truth": {
+          "estimate": 0.025,
+          "se": 0.0034910600109422352,
+          "reps": 2000
+        },
+        "miss_interval_above_truth": {
+          "estimate": 0.225,
+          "se": 0.00933742469849155,
+          "reps": 2000
+        },
+        "mean_width": {
+          "estimate": 0.027334702681007083,
+          "se": 0.000269863458053304,
+          "reps": 1907
+        },
+        "median_width": {
+          "estimate": 0.02795730868717121,
+          "se": 0.0005744443772806238,
+          "reps": 1907
+        },
+        "undefined": {
+          "estimate": 0.0465,
+          "se": 0.004708383480558906,
+          "reps": 2000
+        },
+        "zero_width": {
+          "estimate": 0.014,
+          "se": 0.002627165773224065,
+          "reps": 2000
+        }
+      },
+      "bootstrap_undefined_draws": 0.0,
+      "sampling": {
+        "exact": false,
+        "failures": "disjoint, without replacement",
+        "non_failures": "random halves, with replacement",
+        "pool_failures": 360,
+        "pool_non_failures": 840
+      }
+    },
+    {
+      "model": "Qwen/Qwen2.5-0.5B-Instruct",
+      "setting": "matched",
+      "prevalence": 0.02,
+      "n": 2000,
+      "n_failures": 40,
+      "truth": 0.02,
+      "naive_over_truth": {
+        "estimate": 4.1,
+        "se": 0.02499999999999991,
+        "reps": 2000
+      },
+      "corrected_over_truth": {
+        "estimate": 1.0359340677767157,
+        "se": 0.030900547910858223,
+        "reps": 2000
+      },
+      "corrected_undefined": {
+        "estimate": 0.0,
+        "se": 0.0,
+        "reps": 2000
+      },
+      "naive_wilson": {
+        "coverage": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "miss_interval_below_truth": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "miss_interval_above_truth": {
+          "estimate": 1.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "mean_width": {
+          "estimate": 0.02404573838890867,
+          "se": 3.100028960131708e-05,
+          "reps": 2000
+        },
+        "median_width": {
+          "estimate": 0.024079017764264965,
+          "se": 6.643077848651757e-05,
+          "reps": 2000
+        },
+        "undefined": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "zero_width": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        }
+      },
+      "corrected_bootstrap": {
+        "coverage": {
+          "estimate": 0.6,
+          "se": 0.010954451150103323,
+          "reps": 2000
+        },
+        "miss_interval_below_truth": {
+          "estimate": 0.1865,
+          "se": 0.008709700052240605,
+          "reps": 2000
+        },
+        "miss_interval_above_truth": {
+          "estimate": 0.2135,
+          "se": 0.00916290756255895,
+          "reps": 2000
+        },
+        "mean_width": {
+          "estimate": 0.033041397604171394,
+          "se": 0.0003059464218746848,
+          "reps": 2000
+        },
+        "median_width": {
+          "estimate": 0.03953612847046818,
+          "se": 0.0002232704526137462,
+          "reps": 2000
+        },
+        "undefined": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "zero_width": {
+          "estimate": 0.0505,
+          "se": 0.00489641450451246,
+          "reps": 2000
+        }
+      },
+      "corrected_bayes": {
+        "coverage": {
+          "estimate": 0.666,
+          "se": 0.010546184144039966,
+          "reps": 2000
+        },
+        "miss_interval_below_truth": {
+          "estimate": 0.103,
+          "se": 0.0067967271535644275,
+          "reps": 2000
+        },
+        "miss_interval_above_truth": {
+          "estimate": 0.215,
+          "se": 0.009186266924055712,
+          "reps": 2000
+        },
+        "mean_width": {
+          "estimate": 0.0350028441311375,
+          "se": 0.000235154337786671,
+          "reps": 1968
+        },
+        "median_width": {
+          "estimate": 0.038827763653277336,
+          "se": 0.0001766970168556141,
+          "reps": 1968
+        },
+        "undefined": {
+          "estimate": 0.016,
+          "se": 0.0028057084666800293,
+          "reps": 2000
+        },
+        "zero_width": {
+          "estimate": 0.003,
+          "se": 0.0012229063741758812,
+          "reps": 2000
+        }
+      },
+      "bootstrap_undefined_draws": 0.0,
+      "sampling": {
+        "exact": false,
+        "failures": "disjoint, without replacement",
+        "non_failures": "random halves, with replacement",
+        "pool_failures": 360,
+        "pool_non_failures": 840
+      }
+    },
+    {
+      "model": "Qwen/Qwen2.5-0.5B-Instruct",
+      "setting": "matched",
+      "prevalence": 0.1,
+      "n": 2000,
+      "n_failures": 200,
+      "truth": 0.1,
+      "naive_over_truth": {
+        "estimate": 1.4249999999999998,
+        "se": 0.0025000000000000577,
+        "reps": 2000
+      },
+      "corrected_over_truth": {
+        "estimate": 1.0127840114916324,
+        "se": 0.00590253964768761,
+        "reps": 2000
+      },
+      "corrected_undefined": {
+        "estimate": 0.0,
+        "se": 0.0,
+        "reps": 2000
+      },
+      "naive_wilson": {
+        "coverage": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "miss_interval_below_truth": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "miss_interval_above_truth": {
+          "estimate": 1.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "mean_width": {
+          "estimate": 0.030617509691449066,
+          "se": 1.8854485575616306e-05,
+          "reps": 2000
+        },
+        "median_width": {
+          "estimate": 0.030641207102487966,
+          "se": 2.235579975579105e-05,
+          "reps": 2000
+        },
+        "undefined": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "zero_width": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        }
+      },
+      "corrected_bootstrap": {
+        "coverage": {
+          "estimate": 0.728,
+          "se": 0.009950276378071114,
+          "reps": 2000
+        },
+        "miss_interval_below_truth": {
+          "estimate": 0.124,
+          "se": 0.007369667563737186,
+          "reps": 2000
+        },
+        "miss_interval_above_truth": {
+          "estimate": 0.148,
+          "se": 0.007940277073251286,
+          "reps": 2000
+        },
+        "mean_width": {
+          "estimate": 0.052758172223975164,
+          "se": 8.729088279823555e-05,
+          "reps": 2000
+        },
+        "median_width": {
+          "estimate": 0.052538137763305785,
+          "se": 0.00010472486239532924,
+          "reps": 2000
+        },
+        "undefined": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "zero_width": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        }
+      },
+      "corrected_bayes": {
+        "coverage": {
+          "estimate": 0.722,
+          "se": 0.010017884008112692,
+          "reps": 2000
+        },
+        "miss_interval_below_truth": {
+          "estimate": 0.12,
+          "se": 0.0072663608498339805,
+          "reps": 2000
+        },
+        "miss_interval_above_truth": {
+          "estimate": 0.158,
+          "se": 0.008155856791288085,
+          "reps": 2000
+        },
+        "mean_width": {
+          "estimate": 0.05338071732378889,
+          "se": 8.727811998528579e-05,
+          "reps": 2000
+        },
+        "median_width": {
+          "estimate": 0.05306218727237264,
+          "se": 0.00014710920443138445,
+          "reps": 2000
+        },
+        "undefined": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "zero_width": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        }
+      },
+      "bootstrap_undefined_draws": 0.0,
+      "sampling": {
+        "exact": false,
+        "failures": "disjoint, without replacement",
+        "non_failures": "random halves, with replacement",
+        "pool_failures": 360,
+        "pool_non_failures": 840
+      }
+    },
+    {
+      "model": "Qwen/Qwen2.5-0.5B-Instruct",
+      "setting": "shifted",
+      "prevalence": 0.005,
+      "n": 2000,
+      "n_failures": 10,
+      "truth": 0.005,
+      "naive_over_truth": {
+        "estimate": 20.799999999999997,
+        "se": 0.0,
+        "reps": 2000
+      },
+      "corrected_over_truth": {
+        "estimate": 14.729654145189802,
+        "se": 0.0773234613842142,
+        "reps": 2000
+      },
+      "corrected_undefined": {
+        "estimate": 0.0,
+        "se": 0.0,
+        "reps": 2000
+      },
+      "naive_wilson": {
+        "coverage": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "miss_interval_below_truth": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "miss_interval_above_truth": {
+          "estimate": 1.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "mean_width": {
+          "estimate": 0.026779672616290565,
+          "se": 1.6889847715022033e-05,
+          "reps": 2000
+        },
+        "median_width": {
+          "estimate": 0.02677419979585391,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "undefined": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "zero_width": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        }
+      },
+      "corrected_bootstrap": {
+        "coverage": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "miss_interval_below_truth": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "miss_interval_above_truth": {
+          "estimate": 1.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "mean_width": {
+          "estimate": 0.04091949074234893,
+          "se": 6.317839870769645e-05,
+          "reps": 2000
+        },
+        "median_width": {
+          "estimate": 0.040587057085317624,
+          "se": 8.838362977658248e-05,
+          "reps": 2000
+        },
+        "undefined": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "zero_width": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        }
+      },
+      "corrected_bayes": {
+        "coverage": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "miss_interval_below_truth": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "miss_interval_above_truth": {
+          "estimate": 1.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "mean_width": {
+          "estimate": 0.041473165041877535,
+          "se": 6.386817667935466e-05,
+          "reps": 2000
+        },
+        "median_width": {
+          "estimate": 0.041180768858680106,
+          "se": 8.027577675022088e-05,
+          "reps": 2000
+        },
+        "undefined": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "zero_width": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        }
+      },
+      "bootstrap_undefined_draws": 0.0,
+      "sampling": {
+        "exact": true,
+        "all": "with replacement",
+        "short_third": {
+          "failures": 106,
+          "non_failures": 294
+        },
+        "long_third": {
+          "failures": 122,
+          "non_failures": 278
+        }
+      }
+    },
+    {
+      "model": "Qwen/Qwen2.5-0.5B-Instruct",
+      "setting": "shifted",
+      "prevalence": 0.02,
+      "n": 2000,
+      "n_failures": 40,
+      "truth": 0.02,
+      "naive_over_truth": {
+        "estimate": 5.7250000000000005,
+        "se": 0.012500000000000178,
+        "reps": 2000
+      },
+      "corrected_over_truth": {
+        "estimate": 4.29800376286472,
+        "se": 0.01864218838230114,
+        "reps": 2000
+      },
+      "corrected_undefined": {
+        "estimate": 0.0,
+        "se": 0.0,
+        "reps": 2000
+      },
+      "naive_wilson": {
+        "coverage": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "miss_interval_below_truth": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "miss_interval_above_truth": {
+          "estimate": 1.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "mean_width": {
+          "estimate": 0.02789486108722387,
+          "se": 1.6141622016993573e-05,
+          "reps": 2000
+        },
+        "median_width": {
+          "estimate": 0.0279223994454115,
+          "se": 2.6458448936235446e-05,
+          "reps": 2000
+        },
+        "undefined": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "zero_width": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        }
+      },
+      "corrected_bootstrap": {
+        "coverage": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "miss_interval_below_truth": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "miss_interval_above_truth": {
+          "estimate": 1.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "mean_width": {
+          "estimate": 0.04260811353441012,
+          "se": 6.935981897006396e-05,
+          "reps": 2000
+        },
+        "median_width": {
+          "estimate": 0.04232540949317142,
+          "se": 7.395514525199848e-05,
+          "reps": 2000
+        },
+        "undefined": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "zero_width": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        }
+      },
+      "corrected_bayes": {
+        "coverage": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "miss_interval_below_truth": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "miss_interval_above_truth": {
+          "estimate": 1.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "mean_width": {
+          "estimate": 0.04320063488155322,
+          "se": 6.90900538901943e-05,
+          "reps": 2000
+        },
+        "median_width": {
+          "estimate": 0.04294762609256974,
+          "se": 8.343716169514556e-05,
+          "reps": 2000
+        },
+        "undefined": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "zero_width": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        }
+      },
+      "bootstrap_undefined_draws": 0.0,
+      "sampling": {
+        "exact": true,
+        "all": "with replacement",
+        "short_third": {
+          "failures": 106,
+          "non_failures": 294
+        },
+        "long_third": {
+          "failures": 122,
+          "non_failures": 278
+        }
+      }
+    },
+    {
+      "model": "Qwen/Qwen2.5-0.5B-Instruct",
+      "setting": "shifted",
+      "prevalence": 0.1,
+      "n": 2000,
+      "n_failures": 200,
+      "truth": 0.1,
+      "naive_over_truth": {
+        "estimate": 1.69,
+        "se": 0.0024999999999999467,
+        "reps": 2000
+      },
+      "corrected_over_truth": {
+        "estimate": 1.5264459046255934,
+        "se": 0.0034958603031789437,
+        "reps": 2000
+      },
+      "corrected_undefined": {
+        "estimate": 0.0,
+        "se": 0.0,
+        "reps": 2000
+      },
+      "naive_wilson": {
+        "coverage": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "miss_interval_below_truth": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "miss_interval_above_truth": {
+          "estimate": 1.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "mean_width": {
+          "estimate": 0.03280394102025042,
+          "se": 1.2117544898289317e-05,
+          "reps": 2000
+        },
+        "median_width": {
+          "estimate": 0.032840879860726646,
+          "se": 1.931061065535422e-05,
+          "reps": 2000
+        },
+        "undefined": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "zero_width": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        }
+      },
+      "corrected_bootstrap": {
+        "coverage": {
+          "estimate": 0.0035,
+          "se": 0.0013205585939290994,
+          "reps": 2000
+        },
+        "miss_interval_below_truth": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "miss_interval_above_truth": {
+          "estimate": 0.9965,
+          "se": 0.0013205585939290896,
+          "reps": 2000
+        },
+        "mean_width": {
+          "estimate": 0.05179678654467424,
+          "se": 0.00010398816291445804,
+          "reps": 2000
+        },
+        "median_width": {
+          "estimate": 0.051387656307766046,
+          "se": 0.0001275194637582744,
+          "reps": 2000
+        },
+        "undefined": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "zero_width": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        }
+      },
+      "corrected_bayes": {
+        "coverage": {
+          "estimate": 0.0025,
+          "se": 0.001116635571706365,
+          "reps": 2000
+        },
+        "miss_interval_below_truth": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "miss_interval_above_truth": {
+          "estimate": 0.9975,
+          "se": 0.001116635571706353,
+          "reps": 2000
+        },
+        "mean_width": {
+          "estimate": 0.052673560875592655,
+          "se": 0.00010427044233223563,
+          "reps": 2000
+        },
+        "median_width": {
+          "estimate": 0.05221224350406414,
+          "se": 0.00014889201675695463,
+          "reps": 2000
+        },
+        "undefined": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "zero_width": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        }
+      },
+      "bootstrap_undefined_draws": 0.0,
+      "sampling": {
+        "exact": true,
+        "all": "with replacement",
+        "short_third": {
+          "failures": 106,
+          "non_failures": 294
+        },
+        "long_third": {
+          "failures": 122,
+          "non_failures": 278
+        }
+      }
+    },
+    {
+      "model": "Qwen/Qwen2.5-1.5B-Instruct",
+      "setting": "matched_shared_pool",
+      "prevalence": 0.005,
+      "n": 2000,
+      "n_failures": 10,
+      "truth": 0.005,
+      "naive_over_truth": {
+        "estimate": 25.8,
+        "se": 0.05000000000000071,
+        "reps": 2000
+      },
+      "corrected_over_truth": {
+        "estimate": 0.9661849841667611,
+        "se": 0.06669608493592988,
+        "reps": 2000
+      },
+      "corrected_undefined": {
+        "estimate": 0.0,
+        "se": 0.0,
+        "reps": 2000
+      },
+      "naive_wilson": {
+        "coverage": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "miss_interval_below_truth": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "miss_interval_above_truth": {
+          "estimate": 1.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "mean_width": {
+          "estimate": 0.029349414484629095,
+          "se": 1.5872706606935534e-05,
+          "reps": 2000
+        },
+        "median_width": {
+          "estimate": 0.02938730037431199,
+          "se": 2.4191560840387816e-05,
+          "reps": 2000
+        },
+        "undefined": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "zero_width": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        }
+      },
+      "corrected_bootstrap": {
+        "coverage": {
+          "estimate": 0.955,
+          "se": 0.004635461142108735,
+          "reps": 2000
+        },
+        "miss_interval_below_truth": {
+          "estimate": 0.022,
+          "se": 0.003279939023823461,
+          "reps": 2000
+        },
+        "miss_interval_above_truth": {
+          "estimate": 0.023,
+          "se": 0.003351939736928455,
+          "reps": 2000
+        },
+        "mean_width": {
+          "estimate": 0.029196818349270095,
+          "se": 0.0002629783619511795,
+          "reps": 2000
+        },
+        "median_width": {
+          "estimate": 0.02948680378043999,
+          "se": 0.00030615530184370694,
+          "reps": 2000
+        },
+        "undefined": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "zero_width": {
+          "estimate": 0.0075,
+          "se": 0.0019292161620720473,
+          "reps": 2000
+        }
+      },
+      "corrected_bayes": {
+        "coverage": {
+          "estimate": 0.9545,
+          "se": 0.004659922209651143,
+          "reps": 2000
+        },
+        "miss_interval_below_truth": {
+          "estimate": 0.0015,
+          "se": 0.0008653756409791069,
+          "reps": 2000
+        },
+        "miss_interval_above_truth": {
+          "estimate": 0.044,
+          "se": 0.0045860658521220555,
+          "reps": 2000
+        },
+        "mean_width": {
+          "estimate": 0.032003575510408284,
+          "se": 0.0001867252025173336,
+          "reps": 2000
+        },
+        "median_width": {
+          "estimate": 0.031481527171702633,
+          "se": 0.00027527441303574346,
+          "reps": 2000
+        },
+        "undefined": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "zero_width": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        }
+      },
+      "bootstrap_undefined_draws": 0.0,
+      "sampling": {
+        "exact": true,
+        "all": "with replacement from the whole pool; calibration and campaign not disjoint",
+        "pool_failures": 360,
+        "pool_non_failures": 840
+      }
+    },
+    {
+      "model": "Qwen/Qwen2.5-1.5B-Instruct",
+      "setting": "matched_shared_pool",
+      "prevalence": 0.02,
+      "n": 2000,
+      "n_failures": 40,
+      "truth": 0.02,
+      "naive_over_truth": {
+        "estimate": 7.0874999999999995,
+        "se": 0.012500000000000178,
+        "reps": 2000
+      },
+      "corrected_over_truth": {
+        "estimate": 1.0006064281382647,
+        "se": 0.015401021482648158,
+        "reps": 2000
+      },
+      "corrected_undefined": {
+        "estimate": 0.0,
+        "se": 0.0,
+        "reps": 2000
+      },
+      "naive_wilson": {
+        "coverage": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "miss_interval_below_truth": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "miss_interval_above_truth": {
+          "estimate": 1.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "mean_width": {
+          "estimate": 0.03054116293893864,
+          "se": 1.4883998995024926e-05,
+          "reps": 2000
+        },
+        "median_width": {
+          "estimate": 0.030574075672466228,
+          "se": 2.241983051015639e-05,
+          "reps": 2000
+        },
+        "undefined": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "zero_width": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        }
+      },
+      "corrected_bootstrap": {
+        "coverage": {
+          "estimate": 0.957,
+          "se": 0.004536022486716751,
+          "reps": 2000
+        },
+        "miss_interval_below_truth": {
+          "estimate": 0.019,
+          "se": 0.003052785613173647,
+          "reps": 2000
+        },
+        "miss_interval_above_truth": {
+          "estimate": 0.024,
+          "se": 0.00342227994179319,
+          "reps": 2000
+        },
+        "mean_width": {
+          "estimate": 0.04229938101893056,
+          "se": 0.00020065680083434167,
+          "reps": 2000
+        },
+        "median_width": {
+          "estimate": 0.045062531971319375,
+          "se": 0.00025799493775729293,
+          "reps": 2000
+        },
+        "undefined": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "zero_width": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        }
+      },
+      "corrected_bayes": {
+        "coverage": {
+          "estimate": 0.9705,
+          "se": 0.0037835003634200943,
+          "reps": 2000
+        },
+        "miss_interval_below_truth": {
+          "estimate": 0.0035,
+          "se": 0.0013205585939290994,
+          "reps": 2000
+        },
+        "miss_interval_above_truth": {
+          "estimate": 0.026,
+          "se": 0.003558370413546066,
+          "reps": 2000
+        },
+        "mean_width": {
+          "estimate": 0.04221518198756723,
+          "se": 0.00016310970480279212,
+          "reps": 2000
+        },
+        "median_width": {
+          "estimate": 0.0437519165017541,
+          "se": 0.00024620885868055845,
+          "reps": 2000
+        },
+        "undefined": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "zero_width": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        }
+      },
+      "bootstrap_undefined_draws": 0.0,
+      "sampling": {
+        "exact": true,
+        "all": "with replacement from the whole pool; calibration and campaign not disjoint",
+        "pool_failures": 360,
+        "pool_non_failures": 840
+      }
+    },
+    {
+      "model": "Qwen/Qwen2.5-1.5B-Instruct",
+      "setting": "matched_shared_pool",
+      "prevalence": 0.1,
+      "n": 2000,
+      "n_failures": 200,
+      "truth": 0.1,
+      "naive_over_truth": {
+        "estimate": 2.0749999999999997,
+        "se": 0.0024999999999999467,
+        "reps": 2000
+      },
+      "corrected_over_truth": {
+        "estimate": 1.001255604108734,
+        "se": 0.0029622334337182643,
+        "reps": 2000
+      },
+      "corrected_undefined": {
+        "estimate": 0.0,
+        "se": 0.0,
+        "reps": 2000
+      },
+      "naive_wilson": {
+        "coverage": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "miss_interval_below_truth": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "miss_interval_above_truth": {
+          "estimate": 1.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "mean_width": {
+          "estimate": 0.03551819894094788,
+          "se": 1.0318741704873289e-05,
+          "reps": 2000
+        },
+        "median_width": {
+          "estimate": 0.03552806603732078,
+          "se": 1.5773121608664287e-05,
+          "reps": 2000
+        },
+        "undefined": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "zero_width": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        }
+      },
+      "corrected_bootstrap": {
+        "coverage": {
+          "estimate": 0.975,
+          "se": 0.003491060010942237,
+          "reps": 2000
+        },
+        "miss_interval_below_truth": {
+          "estimate": 0.013,
+          "se": 0.0025328837320335094,
+          "reps": 2000
+        },
+        "miss_interval_above_truth": {
+          "estimate": 0.012,
+          "se": 0.002434748446965312,
+          "reps": 2000
+        },
+        "mean_width": {
+          "estimate": 0.05478885973630248,
+          "se": 5.65413215102421e-05,
+          "reps": 2000
+        },
+        "median_width": {
+          "estimate": 0.054639030220243974,
+          "se": 7.737374365499039e-05,
+          "reps": 2000
+        },
+        "undefined": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "zero_width": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        }
+      },
+      "corrected_bayes": {
+        "coverage": {
+          "estimate": 0.9755,
+          "se": 0.0034568591235397466,
+          "reps": 2000
+        },
+        "miss_interval_below_truth": {
+          "estimate": 0.0105,
+          "se": 0.002279226842593778,
+          "reps": 2000
+        },
+        "miss_interval_above_truth": {
+          "estimate": 0.014,
+          "se": 0.002627165773224065,
+          "reps": 2000
+        },
+        "mean_width": {
+          "estimate": 0.05558357369098969,
+          "se": 5.827498589571732e-05,
+          "reps": 2000
+        },
+        "median_width": {
+          "estimate": 0.055501690066101686,
+          "se": 6.712165374739287e-05,
+          "reps": 2000
+        },
+        "undefined": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "zero_width": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        }
+      },
+      "bootstrap_undefined_draws": 0.0,
+      "sampling": {
+        "exact": true,
+        "all": "with replacement from the whole pool; calibration and campaign not disjoint",
+        "pool_failures": 360,
+        "pool_non_failures": 840
+      }
+    },
+    {
+      "model": "Qwen/Qwen2.5-1.5B-Instruct",
+      "setting": "matched_fixed_split",
+      "prevalence": 0.005,
+      "n": 2000,
+      "n_failures": 10,
+      "truth": 0.005,
+      "naive_over_truth": {
+        "estimate": 26.6,
+        "se": 0.049999999999998934,
+        "reps": 2000
+      },
+      "corrected_over_truth": {
+        "estimate": 2.789569436021831,
+        "se": 0.06210503698340242,
+        "reps": 2000
+      },
+      "corrected_undefined": {
+        "estimate": 0.0,
+        "se": 0.0,
+        "reps": 2000
+      },
+      "naive_wilson": {
+        "coverage": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "miss_interval_below_truth": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "miss_interval_above_truth": {
+          "estimate": 1.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "mean_width": {
+          "estimate": 0.02976419153396224,
+          "se": 1.5798624687735242e-05,
+          "reps": 2000
+        },
+        "median_width": {
+          "estimate": 0.02976922105728036,
+          "se": 2.3553672484001587e-05,
+          "reps": 2000
+        },
+        "undefined": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "zero_width": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        }
+      },
+      "corrected_bootstrap": {
+        "coverage": {
+          "estimate": 0.8965,
+          "se": 0.006811304941052046,
+          "reps": 2000
+        },
+        "miss_interval_below_truth": {
+          "estimate": 0.002,
+          "se": 0.0009989994994993741,
+          "reps": 2000
+        },
+        "miss_interval_above_truth": {
+          "estimate": 0.1015,
+          "se": 0.006752693906878943,
+          "reps": 2000
+        },
+        "mean_width": {
+          "estimate": 0.03712703318054298,
+          "se": 0.00022955548587738473,
+          "reps": 2000
+        },
+        "median_width": {
+          "estimate": 0.0385580909048283,
+          "se": 0.0003970804327577959,
+          "reps": 2000
+        },
+        "undefined": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "zero_width": {
+          "estimate": 0.0005,
+          "se": 0.0004998749843710925,
+          "reps": 2000
+        }
+      },
+      "corrected_bayes": {
+        "coverage": {
+          "estimate": 0.8425,
+          "se": 0.00814535910810567,
+          "reps": 2000
+        },
+        "miss_interval_below_truth": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "miss_interval_above_truth": {
+          "estimate": 0.1575,
+          "se": 0.00814535910810567,
+          "reps": 2000
+        },
+        "mean_width": {
+          "estimate": 0.03781729895874162,
+          "se": 0.00017537776656155525,
+          "reps": 2000
+        },
+        "median_width": {
+          "estimate": 0.03842428424650113,
+          "se": 0.0002660604126920492,
+          "reps": 2000
+        },
+        "undefined": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "zero_width": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        }
+      },
+      "bootstrap_undefined_draws": 0.0,
+      "sampling": {
+        "exact": false,
+        "campaign": "with replacement from the campaign half",
+        "calibration_failures": "without replacement",
+        "calibration_non_failures": "with replacement",
+        "calibration_half": {
+          "failures": 180,
+          "non_failures": 420
+        },
+        "campaign_half": {
+          "failures": 180,
+          "non_failures": 420
+        }
+      }
+    },
+    {
+      "model": "Qwen/Qwen2.5-1.5B-Instruct",
+      "setting": "matched_fixed_split",
+      "prevalence": 0.02,
+      "n": 2000,
+      "n_failures": 40,
+      "truth": 0.02,
+      "naive_over_truth": {
+        "estimate": 7.249999999999999,
+        "se": 0.012499999999999734,
+        "reps": 2000
+      },
+      "corrected_over_truth": {
+        "estimate": 1.4307376356144146,
+        "se": 0.021477270817148453,
+        "reps": 2000
+      },
+      "corrected_undefined": {
+        "estimate": 0.0,
+        "se": 0.0,
+        "reps": 2000
+      },
+      "naive_wilson": {
+        "coverage": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "miss_interval_below_truth": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "miss_interval_above_truth": {
+          "estimate": 1.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "mean_width": {
+          "estimate": 0.030837852092680453,
+          "se": 1.46803308264125e-05,
+          "reps": 2000
+        },
+        "median_width": {
+          "estimate": 0.03086286360175855,
+          "se": 2.2039796415268542e-05,
+          "reps": 2000
+        },
+        "undefined": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "zero_width": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        }
+      },
+      "corrected_bootstrap": {
+        "coverage": {
+          "estimate": 0.924,
+          "se": 0.005925537950262405,
+          "reps": 2000
+        },
+        "miss_interval_below_truth": {
+          "estimate": 0.003,
+          "se": 0.0012229063741758812,
+          "reps": 2000
+        },
+        "miss_interval_above_truth": {
+          "estimate": 0.073,
+          "se": 0.005816829033072916,
+          "reps": 2000
+        },
+        "mean_width": {
+          "estimate": 0.04659242796383649,
+          "se": 0.00013867842957867348,
+          "reps": 2000
+        },
+        "median_width": {
+          "estimate": 0.048717218191222406,
+          "se": 8.404968505025881e-05,
+          "reps": 2000
+        },
+        "undefined": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "zero_width": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        }
+      },
+      "corrected_bayes": {
+        "coverage": {
+          "estimate": 0.9235,
+          "se": 0.005943389184631948,
+          "reps": 2000
+        },
+        "miss_interval_below_truth": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "miss_interval_above_truth": {
+          "estimate": 0.0765,
+          "se": 0.005943389184631947,
+          "reps": 2000
+        },
+        "mean_width": {
+          "estimate": 0.04605044019687224,
+          "se": 0.00012271921513898283,
+          "reps": 2000
+        },
+        "median_width": {
+          "estimate": 0.0476808337455744,
+          "se": 0.0001233624861096995,
+          "reps": 2000
+        },
+        "undefined": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "zero_width": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        }
+      },
+      "bootstrap_undefined_draws": 0.0,
+      "sampling": {
+        "exact": false,
+        "campaign": "with replacement from the campaign half",
+        "calibration_failures": "without replacement",
+        "calibration_non_failures": "with replacement",
+        "calibration_half": {
+          "failures": 180,
+          "non_failures": 420
+        },
+        "campaign_half": {
+          "failures": 180,
+          "non_failures": 420
+        }
+      }
+    },
+    {
+      "model": "Qwen/Qwen2.5-1.5B-Instruct",
+      "setting": "matched_fixed_split",
+      "prevalence": 0.1,
+      "n": 2000,
+      "n_failures": 200,
+      "truth": 0.1,
+      "naive_over_truth": {
+        "estimate": 2.0999999999999996,
+        "se": 0.0025000000000001688,
+        "reps": 2000
+      },
+      "corrected_over_truth": {
+        "estimate": 1.071863580998782,
+        "se": 0.002992189803604939,
+        "reps": 2000
+      },
+      "corrected_undefined": {
+        "estimate": 0.0,
+        "se": 0.0,
+        "reps": 2000
+      },
+      "naive_wilson": {
+        "coverage": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "miss_interval_below_truth": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "miss_interval_above_truth": {
+          "estimate": 1.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "mean_width": {
+          "estimate": 0.03569382280066486,
+          "se": 1.042488428055745e-05,
+          "reps": 2000
+        },
+        "median_width": {
+          "estimate": 0.0356845746714341,
+          "se": 1.5529355256643784e-05,
+          "reps": 2000
+        },
+        "undefined": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "zero_width": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        }
+      },
+      "corrected_bootstrap": {
+        "coverage": {
+          "estimate": 0.944,
+          "se": 0.005141206084179083,
+          "reps": 2000
+        },
+        "miss_interval_below_truth": {
+          "estimate": 0.0035,
+          "se": 0.0013205585939290994,
+          "reps": 2000
+        },
+        "miss_interval_above_truth": {
+          "estimate": 0.0525,
+          "se": 0.004987171041783107,
+          "reps": 2000
+        },
+        "mean_width": {
+          "estimate": 0.05423950999086053,
+          "se": 4.537601212518779e-05,
+          "reps": 2000
+        },
+        "median_width": {
+          "estimate": 0.05417092407825117,
+          "se": 4.7103095972264586e-05,
+          "reps": 2000
+        },
+        "undefined": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "zero_width": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        }
+      },
+      "corrected_bayes": {
+        "coverage": {
+          "estimate": 0.938,
+          "se": 0.005392402062161169,
+          "reps": 2000
+        },
+        "miss_interval_below_truth": {
+          "estimate": 0.0015,
+          "se": 0.0008653756409791069,
+          "reps": 2000
+        },
+        "miss_interval_above_truth": {
+          "estimate": 0.0605,
+          "se": 0.005331029450303197,
+          "reps": 2000
+        },
+        "mean_width": {
+          "estimate": 0.0551429353716446,
+          "se": 4.659934525646048e-05,
+          "reps": 2000
+        },
+        "median_width": {
+          "estimate": 0.05512450810884669,
+          "se": 5.9716622164140976e-05,
+          "reps": 2000
+        },
+        "undefined": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "zero_width": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        }
+      },
+      "bootstrap_undefined_draws": 0.0,
+      "sampling": {
+        "exact": false,
+        "campaign": "with replacement from the campaign half",
+        "calibration_failures": "without replacement",
+        "calibration_non_failures": "with replacement",
+        "calibration_half": {
+          "failures": 180,
+          "non_failures": 420
+        },
+        "campaign_half": {
+          "failures": 180,
+          "non_failures": 420
+        }
+      }
+    },
+    {
+      "model": "Qwen/Qwen2.5-1.5B-Instruct",
+      "setting": "matched",
+      "prevalence": 0.005,
+      "n": 2000,
+      "n_failures": 10,
+      "truth": 0.005,
+      "naive_over_truth": {
+        "estimate": 25.8,
+        "se": 0.09999999999999964,
+        "reps": 2000
+      },
+      "corrected_over_truth": {
+        "estimate": 0.7216135852544368,
+        "se": 0.12634823584377075,
+        "reps": 2000
+      },
+      "corrected_undefined": {
+        "estimate": 0.0,
+        "se": 0.0,
+        "reps": 2000
+      },
+      "naive_wilson": {
+        "coverage": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "miss_interval_below_truth": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "miss_interval_above_truth": {
+          "estimate": 1.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "mean_width": {
+          "estimate": 0.0293211234975469,
+          "se": 2.90310765025672e-05,
+          "reps": 2000
+        },
+        "median_width": {
+          "estimate": 0.02938730037431199,
+          "se": 4.8310857194061585e-05,
+          "reps": 2000
+        },
+        "undefined": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "zero_width": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        }
+      },
+      "corrected_bootstrap": {
+        "coverage": {
+          "estimate": 0.5945,
+          "se": 0.010978837597851605,
+          "reps": 2000
+        },
+        "miss_interval_below_truth": {
+          "estimate": 0.2065,
+          "se": 0.009051457065025498,
+          "reps": 2000
+        },
+        "miss_interval_above_truth": {
+          "estimate": 0.199,
+          "se": 0.008927457644816915,
+          "reps": 2000
+        },
+        "mean_width": {
+          "estimate": 0.02693291979597367,
+          "se": 0.00041452305436795304,
+          "reps": 2000
+        },
+        "median_width": {
+          "estimate": 0.02811381558262617,
+          "se": 0.000845774756595993,
+          "reps": 2000
+        },
+        "undefined": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "zero_width": {
+          "estimate": 0.16,
+          "se": 0.008197560612767678,
+          "reps": 2000
+        }
+      },
+      "corrected_bayes": {
+        "coverage": {
+          "estimate": 0.6875,
+          "se": 0.010364452469860624,
+          "reps": 2000
+        },
+        "miss_interval_below_truth": {
+          "estimate": 0.023,
+          "se": 0.003351939736928455,
+          "reps": 2000
+        },
+        "miss_interval_above_truth": {
+          "estimate": 0.23,
+          "se": 0.009410100955887775,
+          "reps": 2000
+        },
+        "mean_width": {
+          "estimate": 0.03231225103892229,
+          "se": 0.0003143135342114627,
+          "reps": 1881
+        },
+        "median_width": {
+          "estimate": 0.032478430620313005,
+          "se": 0.0006917721197651112,
+          "reps": 1881
+        },
+        "undefined": {
+          "estimate": 0.0595,
+          "se": 0.005289600646551685,
+          "reps": 2000
+        },
+        "zero_width": {
+          "estimate": 0.011,
+          "se": 0.002332273568859365,
+          "reps": 2000
+        }
+      },
+      "bootstrap_undefined_draws": 0.0,
+      "sampling": {
+        "exact": false,
+        "failures": "disjoint, without replacement",
+        "non_failures": "random halves, with replacement",
+        "pool_failures": 360,
+        "pool_non_failures": 840
+      }
+    },
+    {
+      "model": "Qwen/Qwen2.5-1.5B-Instruct",
+      "setting": "matched",
+      "prevalence": 0.02,
+      "n": 2000,
+      "n_failures": 40,
+      "truth": 0.02,
+      "naive_over_truth": {
+        "estimate": 7.074999999999999,
+        "se": 0.025000000000000355,
+        "reps": 2000
+      },
+      "corrected_over_truth": {
+        "estimate": 1.0228655004633929,
+        "se": 0.04677277718372291,
+        "reps": 2000
+      },
+      "corrected_undefined": {
+        "estimate": 0.0,
+        "se": 0.0,
+        "reps": 2000
+      },
+      "naive_wilson": {
+        "coverage": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "miss_interval_below_truth": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "miss_interval_above_truth": {
+          "estimate": 1.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "mean_width": {
+          "estimate": 0.030517187883550165,
+          "se": 2.7016138939931165e-05,
+          "reps": 2000
+        },
+        "median_width": {
+          "estimate": 0.03055165584195607,
+          "se": 4.490397411777147e-05,
+          "reps": 2000
+        },
+        "undefined": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "zero_width": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        }
+      },
+      "corrected_bootstrap": {
+        "coverage": {
+          "estimate": 0.596,
+          "se": 0.010972328832112169,
+          "reps": 2000
+        },
+        "miss_interval_below_truth": {
+          "estimate": 0.205,
+          "se": 0.009027042705116665,
+          "reps": 2000
+        },
+        "miss_interval_above_truth": {
+          "estimate": 0.199,
+          "se": 0.008927457644816915,
+          "reps": 2000
+        },
+        "mean_width": {
+          "estimate": 0.03626343548151668,
+          "se": 0.0003780100335176798,
+          "reps": 2000
+        },
+        "median_width": {
+          "estimate": 0.04507898165676251,
+          "se": 0.0005160147761145949,
+          "reps": 2000
+        },
+        "undefined": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "zero_width": {
+          "estimate": 0.0665,
+          "se": 0.005571254347092763,
+          "reps": 2000
+        }
+      },
+      "corrected_bayes": {
+        "coverage": {
+          "estimate": 0.682,
+          "se": 0.010413356807485279,
+          "reps": 2000
+        },
+        "miss_interval_below_truth": {
+          "estimate": 0.1035,
+          "se": 0.006811304941052044,
+          "reps": 2000
+        },
+        "miss_interval_above_truth": {
+          "estimate": 0.2,
+          "se": 0.00894427190999916,
+          "reps": 2000
+        },
+        "mean_width": {
+          "estimate": 0.03893033206184468,
+          "se": 0.0002884664823413516,
+          "reps": 1971
+        },
+        "median_width": {
+          "estimate": 0.04398549603125696,
+          "se": 0.0004897640726457091,
+          "reps": 1971
+        },
+        "undefined": {
+          "estimate": 0.0145,
+          "se": 0.0026729898989708138,
+          "reps": 2000
+        },
+        "zero_width": {
+          "estimate": 0.0035,
+          "se": 0.0013205585939290994,
+          "reps": 2000
+        }
+      },
+      "bootstrap_undefined_draws": 0.0,
+      "sampling": {
+        "exact": false,
+        "failures": "disjoint, without replacement",
+        "non_failures": "random halves, with replacement",
+        "pool_failures": 360,
+        "pool_non_failures": 840
+      }
+    },
+    {
+      "model": "Qwen/Qwen2.5-1.5B-Instruct",
+      "setting": "matched",
+      "prevalence": 0.1,
+      "n": 2000,
+      "n_failures": 200,
+      "truth": 0.1,
+      "naive_over_truth": {
+        "estimate": 2.0749999999999997,
+        "se": 0.004999999999999893,
+        "reps": 2000
+      },
+      "corrected_over_truth": {
+        "estimate": 1.007633681732643,
+        "se": 0.007159904534606187,
+        "reps": 2000
+      },
+      "corrected_undefined": {
+        "estimate": 0.0,
+        "se": 0.0,
+        "reps": 2000
+      },
+      "naive_wilson": {
+        "coverage": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "miss_interval_below_truth": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "miss_interval_above_truth": {
+          "estimate": 1.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "mean_width": {
+          "estimate": 0.03550604491659153,
+          "se": 1.7147959434473062e-05,
+          "reps": 2000
+        },
+        "median_width": {
+          "estimate": 0.03552806603732078,
+          "se": 3.150534652543446e-05,
+          "reps": 2000
+        },
+        "undefined": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "zero_width": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        }
+      },
+      "corrected_bootstrap": {
+        "coverage": {
+          "estimate": 0.6765,
+          "se": 0.010460586742625864,
+          "reps": 2000
+        },
+        "miss_interval_below_truth": {
+          "estimate": 0.1585,
+          "se": 0.008166325673153136,
+          "reps": 2000
+        },
+        "miss_interval_above_truth": {
+          "estimate": 0.165,
+          "se": 0.008299849396224006,
+          "reps": 2000
+        },
+        "mean_width": {
+          "estimate": 0.05477143716338422,
+          "se": 6.0100633598864134e-05,
+          "reps": 2000
+        },
+        "median_width": {
+          "estimate": 0.0548246772012446,
+          "se": 9.052050964568348e-05,
+          "reps": 2000
+        },
+        "undefined": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "zero_width": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        }
+      },
+      "corrected_bayes": {
+        "coverage": {
+          "estimate": 0.675,
+          "se": 0.010473180032826705,
+          "reps": 2000
+        },
+        "miss_interval_below_truth": {
+          "estimate": 0.1485,
+          "se": 0.007951344225978398,
+          "reps": 2000
+        },
+        "miss_interval_above_truth": {
+          "estimate": 0.1765,
+          "se": 0.008524897360085926,
+          "reps": 2000
+        },
+        "mean_width": {
+          "estimate": 0.05552179349712795,
+          "se": 5.7689895669005525e-05,
+          "reps": 2000
+        },
+        "median_width": {
+          "estimate": 0.05547691138126418,
+          "se": 7.721541764438636e-05,
+          "reps": 2000
+        },
+        "undefined": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "zero_width": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        }
+      },
+      "bootstrap_undefined_draws": 0.0,
+      "sampling": {
+        "exact": false,
+        "failures": "disjoint, without replacement",
+        "non_failures": "random halves, with replacement",
+        "pool_failures": 360,
+        "pool_non_failures": 840
+      }
+    },
+    {
+      "model": "Qwen/Qwen2.5-1.5B-Instruct",
+      "setting": "shifted",
+      "prevalence": 0.005,
+      "n": 2000,
+      "n_failures": 10,
+      "truth": 0.005,
+      "naive_over_truth": {
+        "estimate": 38.1,
+        "se": 0.05000000000000071,
+        "reps": 2000
+      },
+      "corrected_over_truth": {
+        "estimate": 24.26120066062572,
+        "se": 0.0583626353014175,
+        "reps": 2000
+      },
+      "corrected_undefined": {
+        "estimate": 0.0,
+        "se": 0.0,
+        "reps": 2000
+      },
+      "naive_wilson": {
+        "coverage": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "miss_interval_below_truth": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "miss_interval_above_truth": {
+          "estimate": 1.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "mean_width": {
+          "estimate": 0.03437376706349821,
+          "se": 1.3887099110687454e-05,
+          "reps": 2000
+        },
+        "median_width": {
+          "estimate": 0.03440810473600342,
+          "se": 1.723326618430221e-05,
+          "reps": 2000
+        },
+        "undefined": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "zero_width": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        }
+      },
+      "corrected_bootstrap": {
+        "coverage": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "miss_interval_below_truth": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "miss_interval_above_truth": {
+          "estimate": 1.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "mean_width": {
+          "estimate": 0.04820378066929373,
+          "se": 5.2355318493120436e-05,
+          "reps": 2000
+        },
+        "median_width": {
+          "estimate": 0.04804498936912718,
+          "se": 7.008889582064276e-05,
+          "reps": 2000
+        },
+        "undefined": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "zero_width": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        }
+      },
+      "corrected_bayes": {
+        "coverage": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "miss_interval_below_truth": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "miss_interval_above_truth": {
+          "estimate": 1.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "mean_width": {
+          "estimate": 0.049027579853003586,
+          "se": 5.414942681223344e-05,
+          "reps": 2000
+        },
+        "median_width": {
+          "estimate": 0.04880496647858442,
+          "se": 5.550934408601188e-05,
+          "reps": 2000
+        },
+        "undefined": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "zero_width": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        }
+      },
+      "bootstrap_undefined_draws": 0.0,
+      "sampling": {
+        "exact": true,
+        "all": "with replacement",
+        "short_third": {
+          "failures": 106,
+          "non_failures": 294
+        },
+        "long_third": {
+          "failures": 122,
+          "non_failures": 278
+        }
+      }
+    },
+    {
+      "model": "Qwen/Qwen2.5-1.5B-Instruct",
+      "setting": "shifted",
+      "prevalence": 0.02,
+      "n": 2000,
+      "n_failures": 40,
+      "truth": 0.02,
+      "naive_over_truth": {
+        "estimate": 10.1,
+        "se": 0.012500000000000178,
+        "reps": 2000
+      },
+      "corrected_over_truth": {
+        "estimate": 6.735455556344194,
+        "se": 0.011383581565619139,
+        "reps": 2000
+      },
+      "corrected_undefined": {
+        "estimate": 0.0,
+        "se": 0.0,
+        "reps": 2000
+      },
+      "naive_wilson": {
+        "coverage": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "miss_interval_below_truth": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "miss_interval_above_truth": {
+          "estimate": 1.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "mean_width": {
+          "estimate": 0.03518653388998294,
+          "se": 1.2652708468715277e-05,
+          "reps": 2000
+        },
+        "median_width": {
+          "estimate": 0.03517651003097749,
+          "se": 1.6188203928402256e-05,
+          "reps": 2000
+        },
+        "undefined": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "zero_width": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        }
+      },
+      "corrected_bootstrap": {
+        "coverage": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "miss_interval_below_truth": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "miss_interval_above_truth": {
+          "estimate": 1.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "mean_width": {
+          "estimate": 0.049156275565626906,
+          "se": 5.543918415450522e-05,
+          "reps": 2000
+        },
+        "median_width": {
+          "estimate": 0.04901022324682487,
+          "se": 6.606457707862556e-05,
+          "reps": 2000
+        },
+        "undefined": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "zero_width": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        }
+      },
+      "corrected_bayes": {
+        "coverage": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "miss_interval_below_truth": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "miss_interval_above_truth": {
+          "estimate": 1.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "mean_width": {
+          "estimate": 0.05003350112119617,
+          "se": 5.670509050939007e-05,
+          "reps": 2000
+        },
+        "median_width": {
+          "estimate": 0.0498237641859944,
+          "se": 8.241345767896757e-05,
+          "reps": 2000
+        },
+        "undefined": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "zero_width": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        }
+      },
+      "bootstrap_undefined_draws": 0.0,
+      "sampling": {
+        "exact": true,
+        "all": "with replacement",
+        "short_third": {
+          "failures": 106,
+          "non_failures": 294
+        },
+        "long_third": {
+          "failures": 122,
+          "non_failures": 278
+        }
+      }
+    },
+    {
+      "model": "Qwen/Qwen2.5-1.5B-Instruct",
+      "setting": "shifted",
+      "prevalence": 0.1,
+      "n": 2000,
+      "n_failures": 200,
+      "truth": 0.1,
+      "naive_over_truth": {
+        "estimate": 2.63,
+        "se": 0.0024999999999999467,
+        "reps": 2000
+      },
+      "corrected_over_truth": {
+        "estimate": 2.0566379270839468,
+        "se": 0.004118523162741861,
+        "reps": 2000
+      },
+      "corrected_undefined": {
+        "estimate": 0.0,
+        "se": 0.0,
+        "reps": 2000
+      },
+      "naive_wilson": {
+        "coverage": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "miss_interval_below_truth": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "miss_interval_above_truth": {
+          "estimate": 1.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "mean_width": {
+          "estimate": 0.038575356310394,
+          "se": 8.811445054830567e-06,
+          "reps": 2000
+        },
+        "median_width": {
+          "estimate": 0.038563693629890455,
+          "se": 1.1742987524460125e-05,
+          "reps": 2000
+        },
+        "undefined": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "zero_width": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        }
+      },
+      "corrected_bootstrap": {
+        "coverage": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "miss_interval_below_truth": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "miss_interval_above_truth": {
+          "estimate": 1.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "mean_width": {
+          "estimate": 0.05358017549968493,
+          "se": 7.451212028841646e-05,
+          "reps": 2000
+        },
+        "median_width": {
+          "estimate": 0.0532788167201234,
+          "se": 0.00010299742070897511,
+          "reps": 2000
+        },
+        "undefined": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "zero_width": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        }
+      },
+      "corrected_bayes": {
+        "coverage": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "miss_interval_below_truth": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "miss_interval_above_truth": {
+          "estimate": 1.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "mean_width": {
+          "estimate": 0.054907100728397086,
+          "se": 7.613229950259061e-05,
+          "reps": 2000
+        },
+        "median_width": {
+          "estimate": 0.054566582065401895,
+          "se": 7.932610399639939e-05,
+          "reps": 2000
+        },
+        "undefined": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        },
+        "zero_width": {
+          "estimate": 0.0,
+          "se": 0.0,
+          "reps": 2000
+        }
+      },
+      "bootstrap_undefined_draws": 0.0,
+      "sampling": {
+        "exact": true,
+        "all": "with replacement",
+        "short_third": {
+          "failures": 106,
+          "non_failures": 294
+        },
+        "long_third": {
+          "failures": 122,
+          "non_failures": 278
+        }
+      }
+    }
+  ],
+  "summary": {
+    "reps": 2000,
+    "seed": 2026,
+    "graders": [
+      {
+        "model": "HuggingFaceTB/SmolLM2-360M-Instruct",
+        "n_reviews": 1200,
+        "cutoff": 0.15927132964134216,
+        "tpr": 0.7194444444444444,
+        "fpr": 0.17976190476190476
+      },
+      {
+        "model": "Qwen/Qwen2.5-0.5B-Instruct",
+        "n_reviews": 1200,
+        "cutoff": 0.28752902150154114,
+        "tpr": 0.8222222222222222,
+        "fpr": 0.06666666666666667
+      },
+      {
+        "model": "Qwen/Qwen2.5-1.5B-Instruct",
+        "n_reviews": 1200,
+        "cutoff": 0.3549414575099945,
+        "tpr": 0.9472222222222222,
+        "fpr": 0.125
+      }
+    ],
+    "rows": [
+      {
+        "model": "HuggingFaceTB/SmolLM2-360M-Instruct",
+        "setting": "matched_shared_pool",
+        "prevalence": 0.005,
+        "naive_over_truth_median": 36.5,
+        "corrected_over_truth_median": 0.8791210489788244,
+        "coverage_naive_wilson": 0.0,
+        "coverage_bootstrap": 0.9445,
+        "coverage_bayes": 0.935,
+        "median_width_bootstrap": 0.048278938302397836
+      },
+      {
+        "model": "HuggingFaceTB/SmolLM2-360M-Instruct",
+        "setting": "matched_shared_pool",
+        "prevalence": 0.02,
+        "naive_over_truth_median": 9.55,
+        "corrected_over_truth_median": 0.9999792216607271,
+        "coverage_naive_wilson": 0.0,
+        "coverage_bootstrap": 0.958,
+        "coverage_bayes": 0.9725,
+        "median_width_bootstrap": 0.06429336170154692
+      },
+      {
+        "model": "HuggingFaceTB/SmolLM2-360M-Instruct",
+        "setting": "matched_shared_pool",
+        "prevalence": 0.1,
+        "naive_over_truth_median": 2.335,
+        "corrected_over_truth_median": 0.9867874269661987,
+        "coverage_naive_wilson": 0.0,
+        "coverage_bootstrap": 0.962,
+        "coverage_bayes": 0.965,
+        "median_width_bootstrap": 0.09572978856651487
+      },
+      {
+        "model": "HuggingFaceTB/SmolLM2-360M-Instruct",
+        "setting": "matched_fixed_split",
+        "prevalence": 0.005,
+        "naive_over_truth_median": 39.5,
+        "corrected_over_truth_median": 11.536899331375368,
+        "coverage_naive_wilson": 0.0,
+        "coverage_bootstrap": 0.2855,
+        "coverage_bayes": 0.156,
+        "median_width_bootstrap": 0.08140528416182827
+      },
+      {
+        "model": "HuggingFaceTB/SmolLM2-360M-Instruct",
+        "setting": "matched_fixed_split",
+        "prevalence": 0.02,
+        "naive_over_truth_median": 10.274999999999999,
+        "corrected_over_truth_median": 3.557746352788553,
+        "coverage_naive_wilson": 0.0,
+        "coverage_bootstrap": 0.322,
+        "coverage_bayes": 0.3095,
+        "median_width_bootstrap": 0.08364347422378364
+      },
+      {
+        "model": "HuggingFaceTB/SmolLM2-360M-Instruct",
+        "setting": "matched_fixed_split",
+        "prevalence": 0.1,
+        "naive_over_truth_median": 2.4549999999999996,
+        "corrected_over_truth_median": 1.3959454600029124,
+        "coverage_naive_wilson": 0.0,
+        "coverage_bootstrap": 0.572,
+        "coverage_bayes": 0.5575,
+        "median_width_bootstrap": 0.0920879714337926
+      },
+      {
+        "model": "HuggingFaceTB/SmolLM2-360M-Instruct",
+        "setting": "matched",
+        "prevalence": 0.005,
+        "naive_over_truth_median": 36.5,
+        "corrected_over_truth_median": 1.482802423294896,
+        "coverage_naive_wilson": 0.0,
+        "coverage_bootstrap": 0.59,
+        "coverage_bayes": 0.641,
+        "median_width_bootstrap": 0.05129993087365491
+      },
+      {
+        "model": "HuggingFaceTB/SmolLM2-360M-Instruct",
+        "setting": "matched",
+        "prevalence": 0.02,
+        "naive_over_truth_median": 9.525,
+        "corrected_over_truth_median": 1.0199558546822982,
+        "coverage_naive_wilson": 0.0,
+        "coverage_bootstrap": 0.597,
+        "coverage_bayes": 0.7105,
+        "median_width_bootstrap": 0.06512517660276823
+      },
+      {
+        "model": "HuggingFaceTB/SmolLM2-360M-Instruct",
+        "setting": "matched",
+        "prevalence": 0.1,
+        "naive_over_truth_median": 2.34,
+        "corrected_over_truth_median": 1.011822887722864,
+        "coverage_naive_wilson": 0.0,
+        "coverage_bootstrap": 0.66,
+        "coverage_bayes": 0.6595,
+        "median_width_bootstrap": 0.09577208920194809
+      },
+      {
+        "model": "HuggingFaceTB/SmolLM2-360M-Instruct",
+        "setting": "shifted",
+        "prevalence": 0.005,
+        "naive_over_truth_median": 38.8,
+        "corrected_over_truth_median": 13.717442340027286,
+        "coverage_naive_wilson": 0.0,
+        "coverage_bootstrap": 0.1595,
+        "coverage_bayes": 0.076,
+        "median_width_bootstrap": 0.0845728447089169
+      },
+      {
+        "model": "HuggingFaceTB/SmolLM2-360M-Instruct",
+        "setting": "shifted",
+        "prevalence": 0.02,
+        "naive_over_truth_median": 10.075000000000001,
+        "corrected_over_truth_median": 4.136025684352821,
+        "coverage_naive_wilson": 0.0,
+        "coverage_bootstrap": 0.153,
+        "coverage_bayes": 0.142,
+        "median_width_bootstrap": 0.08707260761281041
+      },
+      {
+        "model": "HuggingFaceTB/SmolLM2-360M-Instruct",
+        "setting": "shifted",
+        "prevalence": 0.1,
+        "naive_over_truth_median": 2.4499999999999997,
+        "corrected_over_truth_median": 1.5991514059025922,
+        "coverage_naive_wilson": 0.0,
+        "coverage_bootstrap": 0.26,
+        "coverage_bayes": 0.248,
+        "median_width_bootstrap": 0.09809455956874774
+      },
+      {
+        "model": "Qwen/Qwen2.5-0.5B-Instruct",
+        "setting": "matched_shared_pool",
+        "prevalence": 0.005,
+        "naive_over_truth_median": 14.099999999999998,
+        "corrected_over_truth_median": 1.0312601780028854,
+        "coverage_naive_wilson": 0.0,
+        "coverage_bootstrap": 0.9525,
+        "coverage_bayes": 0.9675,
+        "median_width_bootstrap": 0.025676732728140847
+      },
+      {
+        "model": "Qwen/Qwen2.5-0.5B-Instruct",
+        "setting": "matched_shared_pool",
+        "prevalence": 0.02,
+        "naive_over_truth_median": 4.1,
+        "corrected_over_truth_median": 1.0006678544585188,
+        "coverage_naive_wilson": 0.0,
+        "coverage_bootstrap": 0.9515,
+        "coverage_bayes": 0.965,
+        "median_width_bootstrap": 0.04000558778647184
+      },
+      {
+        "model": "Qwen/Qwen2.5-0.5B-Instruct",
+        "setting": "matched_shared_pool",
+        "prevalence": 0.1,
+        "naive_over_truth_median": 1.4249999999999998,
+        "corrected_over_truth_median": 1.0028085019222281,
+        "coverage_naive_wilson": 0.0,
+        "coverage_bootstrap": 0.9785,
+        "coverage_bayes": 0.9795,
+        "median_width_bootstrap": 0.052348593461470305
+      },
+      {
+        "model": "Qwen/Qwen2.5-0.5B-Instruct",
+        "setting": "matched_fixed_split",
+        "prevalence": 0.005,
+        "naive_over_truth_median": 14.099999999999998,
+        "corrected_over_truth_median": 0.9936144930908895,
+        "coverage_naive_wilson": 0.0,
+        "coverage_bootstrap": 0.952,
+        "coverage_bayes": 0.966,
+        "median_width_bootstrap": 0.02612877349950039
+      },
+      {
+        "model": "Qwen/Qwen2.5-0.5B-Instruct",
+        "setting": "matched_fixed_split",
+        "prevalence": 0.02,
+        "naive_over_truth_median": 4.1,
+        "corrected_over_truth_median": 1.0688737621481774,
+        "coverage_naive_wilson": 0.0,
+        "coverage_bootstrap": 0.959,
+        "coverage_bayes": 0.973,
+        "median_width_bootstrap": 0.04174008007992582
+      },
+      {
+        "model": "Qwen/Qwen2.5-0.5B-Instruct",
+        "setting": "matched_fixed_split",
+        "prevalence": 0.1,
+        "naive_over_truth_median": 1.4449999999999998,
+        "corrected_over_truth_median": 1.064109374563145,
+        "coverage_naive_wilson": 0.0,
+        "coverage_bootstrap": 0.9705,
+        "coverage_bayes": 0.9625,
+        "median_width_bootstrap": 0.0551307318899958
+      },
+      {
+        "model": "Qwen/Qwen2.5-0.5B-Instruct",
+        "setting": "matched",
+        "prevalence": 0.005,
+        "naive_over_truth_median": 14.000000000000002,
+        "corrected_over_truth_median": 0.9293064415639798,
+        "coverage_naive_wilson": 0.0,
+        "coverage_bootstrap": 0.5895,
+        "coverage_bayes": 0.7035,
+        "median_width_bootstrap": 0.025129083923757484
+      },
+      {
+        "model": "Qwen/Qwen2.5-0.5B-Instruct",
+        "setting": "matched",
+        "prevalence": 0.02,
+        "naive_over_truth_median": 4.1,
+        "corrected_over_truth_median": 1.0359340677767157,
+        "coverage_naive_wilson": 0.0,
+        "coverage_bootstrap": 0.6,
+        "coverage_bayes": 0.666,
+        "median_width_bootstrap": 0.03953612847046818
+      },
+      {
+        "model": "Qwen/Qwen2.5-0.5B-Instruct",
+        "setting": "matched",
+        "prevalence": 0.1,
+        "naive_over_truth_median": 1.4249999999999998,
+        "corrected_over_truth_median": 1.0127840114916324,
+        "coverage_naive_wilson": 0.0,
+        "coverage_bootstrap": 0.728,
+        "coverage_bayes": 0.722,
+        "median_width_bootstrap": 0.052538137763305785
+      },
+      {
+        "model": "Qwen/Qwen2.5-0.5B-Instruct",
+        "setting": "shifted",
+        "prevalence": 0.005,
+        "naive_over_truth_median": 20.799999999999997,
+        "corrected_over_truth_median": 14.729654145189802,
+        "coverage_naive_wilson": 0.0,
+        "coverage_bootstrap": 0.0,
+        "coverage_bayes": 0.0,
+        "median_width_bootstrap": 0.040587057085317624
+      },
+      {
+        "model": "Qwen/Qwen2.5-0.5B-Instruct",
+        "setting": "shifted",
+        "prevalence": 0.02,
+        "naive_over_truth_median": 5.7250000000000005,
+        "corrected_over_truth_median": 4.29800376286472,
+        "coverage_naive_wilson": 0.0,
+        "coverage_bootstrap": 0.0,
+        "coverage_bayes": 0.0,
+        "median_width_bootstrap": 0.04232540949317142
+      },
+      {
+        "model": "Qwen/Qwen2.5-0.5B-Instruct",
+        "setting": "shifted",
+        "prevalence": 0.1,
+        "naive_over_truth_median": 1.69,
+        "corrected_over_truth_median": 1.5264459046255934,
+        "coverage_naive_wilson": 0.0,
+        "coverage_bootstrap": 0.0035,
+        "coverage_bayes": 0.0025,
+        "median_width_bootstrap": 0.051387656307766046
+      },
+      {
+        "model": "Qwen/Qwen2.5-1.5B-Instruct",
+        "setting": "matched_shared_pool",
+        "prevalence": 0.005,
+        "naive_over_truth_median": 25.8,
+        "corrected_over_truth_median": 0.9661849841667611,
+        "coverage_naive_wilson": 0.0,
+        "coverage_bootstrap": 0.955,
+        "coverage_bayes": 0.9545,
+        "median_width_bootstrap": 0.02948680378043999
+      },
+      {
+        "model": "Qwen/Qwen2.5-1.5B-Instruct",
+        "setting": "matched_shared_pool",
+        "prevalence": 0.02,
+        "naive_over_truth_median": 7.0874999999999995,
+        "corrected_over_truth_median": 1.0006064281382647,
+        "coverage_naive_wilson": 0.0,
+        "coverage_bootstrap": 0.957,
+        "coverage_bayes": 0.9705,
+        "median_width_bootstrap": 0.045062531971319375
+      },
+      {
+        "model": "Qwen/Qwen2.5-1.5B-Instruct",
+        "setting": "matched_shared_pool",
+        "prevalence": 0.1,
+        "naive_over_truth_median": 2.0749999999999997,
+        "corrected_over_truth_median": 1.001255604108734,
+        "coverage_naive_wilson": 0.0,
+        "coverage_bootstrap": 0.975,
+        "coverage_bayes": 0.9755,
+        "median_width_bootstrap": 0.054639030220243974
+      },
+      {
+        "model": "Qwen/Qwen2.5-1.5B-Instruct",
+        "setting": "matched_fixed_split",
+        "prevalence": 0.005,
+        "naive_over_truth_median": 26.6,
+        "corrected_over_truth_median": 2.789569436021831,
+        "coverage_naive_wilson": 0.0,
+        "coverage_bootstrap": 0.8965,
+        "coverage_bayes": 0.8425,
+        "median_width_bootstrap": 0.0385580909048283
+      },
+      {
+        "model": "Qwen/Qwen2.5-1.5B-Instruct",
+        "setting": "matched_fixed_split",
+        "prevalence": 0.02,
+        "naive_over_truth_median": 7.249999999999999,
+        "corrected_over_truth_median": 1.4307376356144146,
+        "coverage_naive_wilson": 0.0,
+        "coverage_bootstrap": 0.924,
+        "coverage_bayes": 0.9235,
+        "median_width_bootstrap": 0.048717218191222406
+      },
+      {
+        "model": "Qwen/Qwen2.5-1.5B-Instruct",
+        "setting": "matched_fixed_split",
+        "prevalence": 0.1,
+        "naive_over_truth_median": 2.0999999999999996,
+        "corrected_over_truth_median": 1.071863580998782,
+        "coverage_naive_wilson": 0.0,
+        "coverage_bootstrap": 0.944,
+        "coverage_bayes": 0.938,
+        "median_width_bootstrap": 0.05417092407825117
+      },
+      {
+        "model": "Qwen/Qwen2.5-1.5B-Instruct",
+        "setting": "matched",
+        "prevalence": 0.005,
+        "naive_over_truth_median": 25.8,
+        "corrected_over_truth_median": 0.7216135852544368,
+        "coverage_naive_wilson": 0.0,
+        "coverage_bootstrap": 0.5945,
+        "coverage_bayes": 0.6875,
+        "median_width_bootstrap": 0.02811381558262617
+      },
+      {
+        "model": "Qwen/Qwen2.5-1.5B-Instruct",
+        "setting": "matched",
+        "prevalence": 0.02,
+        "naive_over_truth_median": 7.074999999999999,
+        "corrected_over_truth_median": 1.0228655004633929,
+        "coverage_naive_wilson": 0.0,
+        "coverage_bootstrap": 0.596,
+        "coverage_bayes": 0.682,
+        "median_width_bootstrap": 0.04507898165676251
+      },
+      {
+        "model": "Qwen/Qwen2.5-1.5B-Instruct",
+        "setting": "matched",
+        "prevalence": 0.1,
+        "naive_over_truth_median": 2.0749999999999997,
+        "corrected_over_truth_median": 1.007633681732643,
+        "coverage_naive_wilson": 0.0,
+        "coverage_bootstrap": 0.6765,
+        "coverage_bayes": 0.675,
+        "median_width_bootstrap": 0.0548246772012446
+      },
+      {
+        "model": "Qwen/Qwen2.5-1.5B-Instruct",
+        "setting": "shifted",
+        "prevalence": 0.005,
+        "naive_over_truth_median": 38.1,
+        "corrected_over_truth_median": 24.26120066062572,
+        "coverage_naive_wilson": 0.0,
+        "coverage_bootstrap": 0.0,
+        "coverage_bayes": 0.0,
+        "median_width_bootstrap": 0.04804498936912718
+      },
+      {
+        "model": "Qwen/Qwen2.5-1.5B-Instruct",
+        "setting": "shifted",
+        "prevalence": 0.02,
+        "naive_over_truth_median": 10.1,
+        "corrected_over_truth_median": 6.735455556344194,
+        "coverage_naive_wilson": 0.0,
+        "coverage_bootstrap": 0.0,
+        "coverage_bayes": 0.0,
+        "median_width_bootstrap": 0.04901022324682487
+      },
+      {
+        "model": "Qwen/Qwen2.5-1.5B-Instruct",
+        "setting": "shifted",
+        "prevalence": 0.1,
+        "naive_over_truth_median": 2.63,
+        "corrected_over_truth_median": 2.0566379270839468,
+        "coverage_naive_wilson": 0.0,
+        "coverage_bootstrap": 0.0,
+        "coverage_bayes": 0.0,
+        "median_width_bootstrap": 0.0532788167201234
+      }
+    ]
+  }
+}
