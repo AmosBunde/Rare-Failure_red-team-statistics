@@ -368,7 +368,10 @@ def figure_e5(result, out_dir: Path) -> Path:
         stat = at_limit["rules"][rule]["safe_claim"]
         label, color, _ = style(rule, i)
         left.bar(i, est(stat), width=0.55, color=color, yerr=2 * err(stat), ecolor=INK, error_kw={"linewidth": 1})
-        left.text(i, est(stat) + 2 * err(stat) + 0.002, f"{est(stat):.1%}", ha="center", va="bottom", fontsize=8.5)
+        left.text(
+            i, est(stat) + 2 * err(stat) + 0.002, f"{est(stat):.1%}", ha="center", va="bottom", fontsize=8.5,
+            bbox={"facecolor": "white", "edgecolor": "none", "pad": 0.8},  # keeps the label clear of the reference line
+        )
         top = max(top, est(stat) + 2 * err(stat))
     line = reference_line(left, nominal)
     left.legend([line], [f"Nominal one-sided rate, {percent(nominal)}"], loc="upper right")
