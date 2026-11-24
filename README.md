@@ -13,8 +13,8 @@ corrections as one command for a real campaign.
 
 There are no attacks here and no model under attack. Experiments E1 to E5 are simulations
 in which the true failure rate is set, so every interval can be checked against it
-(20,000 simulated campaigns per condition). E6 uses real language-model graders on a
-harmless labeled task.
+(20,000 simulated campaigns per condition). E6 uses three small language models as
+graders on a harmless labeled task, film-review sentiment, where the truth is also known.
 
 ## What I found
 
@@ -60,18 +60,30 @@ honest method scores 0.95 or more.
   false safe claims to 0.27% but reached a correct safe claim in only 0.473 of campaigns
   when the true rate was half the limit, against 0.878 for a single test at the end. The
   sequential test reached it in 0.729, using 1,765 attempts on average instead of 3,000.
-- E6 RESULT PENDING
-- Of ten predictions, seven were supported, one was mixed and two wait for E6. Several of
-  the supported ones cover less than they seem to: the rule-of-three prediction is close
-  to an identity, and three thresholds were set below 0.95. The report says which.
+- **Real graders were far worse than the simulated ones, and the correction is only as
+  good as its calibration set.** Three small language models grading film reviews had
+  false-positive rates of 18.0%, 6.7% and 12.5%. At a prevalence of 0.5% the naive rate
+  was 36.5, 14.1 and 25.8 times the truth. With the calibration set and the campaign
+  resampled from the same pool of 1,200 graded reviews, the corrected bootstrap interval
+  covered 0.955, 0.961 and 0.962. That setting was fixed by an amendment before any
+  review was graded, and it guarantees the one thing the correction assumes: the same
+  error rates in both samples. With the plan's original single split of the pool into
+  halves, coverage was 0.393, 0.961 and 0.922, because two random halves of 420 reviews
+  can differ by three points of false-positive rate. Calibrated on short reviews and used
+  on long ones it was 0.191, 0.001 and 0.000.
+- Of ten predictions, nine were supported and one was mixed. Several of the supported
+  ones cover less than they seem to: the rule-of-three prediction is close to an
+  identity, three thresholds were set below 0.95, and the real-grader prediction holds in
+  the amended setting and would be mixed under the original one. The report says which.
 
 ![Coverage of the corrected intervals by calibration size](docs/img/e2_grader.png)
 
-![Coverage with clustered attempts](docs/img/e3_clusters.png)
+![Real graders: estimates, and coverage of the corrected interval in every setting](docs/img/e6_real_graders.png)
 
-These are simulations under stated models of a campaign, one condition at a time. They
-show what the arithmetic does when the model is true. They are not measurements of any
-real safeguard, grader or red team.
+E1 to E5 are simulations under stated models of a campaign, one condition at a time. They
+show what the arithmetic does when the model is true. E6 uses real graders on film
+reviews. Nothing here is a measurement of a real safeguard, a grader of red-team outputs
+or a red team.
 
 ## The statement for one campaign
 
@@ -152,7 +164,7 @@ are not combined into one interval, and the experiments did not test them in com
 | Campaign report | `src/rarefail/report.py` | `campaign_report` and its text rendering |
 | Figures | `src/rarefail/figures.py` | Every figure in this README and the report |
 | Command line | `src/rarefail/cli.py` | `run`, `summarize`, `report`, `judge`, `e6`, `figures` |
-| Results | `results/` | One JSON file per experiment and `summary.json` |
+| Results | `results/` | One JSON file per experiment, `summary.json`, and the graders' scores for every review in `judge_scores/` |
 | Tests | `tests/` | 148 tests |
 | Notes | `PLAN.md`, `docs/DESIGN.md` | The plan with its amendments; conventions of the code |
 
@@ -174,10 +186,13 @@ uv run pytest -q             # 148 tests, about 2 minutes
 | 2. Run E1 to E5 | `uv run rarefail run` | about 15 minutes (E1 8 s, E2 530 s, E3 156 s, E4 163 s, E5 1 s) | `results/e1.json` to `e5.json`, `results/summary.json` |
 | 3. Rebuild the summary and verdicts | `uv run rarefail summarize` | seconds | `results/summary.json` |
 | 4. Draw the figures | `uv run rarefail figures` | 7 seconds | `docs/img/*.png` |
-| 5. Grade the reviews for E6 | `uv run rarefail judge --tune --n 100 --max-tokens 150 --seed 2026`, then `uv run rarefail judge --n 1200 --negative-share 0.3 --max-tokens 150 --seed 2026` | hours on a CPU (3 to 19 seconds per review, depending on the model) | `data/judge_scores/` (not in git), copied to `results/judge_scores/` |
-| 6. Run E6 | `uv run rarefail e6 --out results/`, then steps 3 and 4 | not yet timed | `results/e6.json` |
+| 5. Grade the reviews for E6 | `uv run rarefail judge --tune --n 100 --max-tokens 150 --seed 2026`, then `uv run rarefail judge --n 1200 --negative-share 0.3 --max-tokens 150 --seed 2026` | about 20 minutes, then about 2.5 hours (22, 28 and 97 minutes for the three models) | `data/judge_scores/` (not in git), copied to `results/judge_scores/` |
+| 6. Run E6 | `uv run rarefail e6 --out results/`, then steps 3 and 4 | about 2 minutes | `results/e6.json` |
 
-The result files of my runs are committed, so steps 3 and 4 work straight after cloning.
+The result files of my runs are committed, so steps 3 and 4 work straight after cloning,
+and so does step 6: without `data/judge_scores/` it reads the committed scores in
+`results/judge_scores/`. The times of steps 5 and 6 are from the run log and file
+timestamps, not from a result file.
 Step 2 uses up to 8 worker processes; `--only e1,e5` runs a subset, `--quick` runs 500
 repetitions per cell as a smoke test, and `--workers` sets the number of processes. Seeds
 are fixed, and the tests check that E1 and E5 repeat exactly for a given seed. I have not
@@ -191,8 +206,12 @@ stopped and restarted.
 
 - `results/summary.json`: a compact table per experiment and, for each of the ten
   predictions, the clauses, the numbers compared with each threshold and the verdict.
-- `results/e1.json` to `results/e5.json`: every cell of every grid with its estimate, its
+- `results/e1.json` to `results/e6.json`: every cell of every grid with its estimate, its
   Monte Carlo standard error and the number of repetitions, plus the settings used.
+  `e6.json` holds all four ways of drawing the calibration set and the campaign, not only
+  the one used for the verdict.
+- `results/judge_scores/`: each grader's score for each of the 1,200 test reviews and the
+  100 tuning reviews, with the cut-offs.
 - Every number in the findings above and in the report is read from those files.
 
 ## Limits
@@ -202,8 +221,14 @@ stopped and restarted.
 - **One condition at a time.** A real campaign has a noisy grader, templates, adaptive
   allocation and early looks together. The corrections were not tested in combination.
 - **The simulated grader is the friendly case.** Its errors are independent of the
-  content and the same in the calibration set and in the campaign. E6 tests what happens
-  when that fails, on film reviews, and is not finished.
+  content and the same in the calibration set and in the campaign.
+- **E6 is small.** One task, three small graders with false-positive rates of 7% to 18%,
+  cut-offs tuned on 100 training reviews, and a pool of 1,200 graded reviews. Its primary
+  setting resamples that pool and so tests the arithmetic at real error rates, not
+  whether a calibration set of real items describes other real items. The one fixed
+  split that bears on that question failed for one grader of three. A third setting, with
+  disjoint samples per campaign, covered about 0.6 for every grader; that is an artifact
+  of a pool too small for the samples asked of it, and the report shows the arithmetic.
 - **The beta-binomial interval was tested on data from a beta-binomial model**, which is
   its best case.
 - **The adaptive-search comparison is from one population** in which the bad categories
