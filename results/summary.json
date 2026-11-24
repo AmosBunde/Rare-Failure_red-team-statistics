@@ -2232,6 +2232,40 @@
           "attempts_used_mean": 3000.0
         }
       ]
+    },
+    "e4": {
+      "reps": 20000,
+      "seed": 2026,
+      "rows": [
+        {
+          "strategy": "uniform",
+          "frac_at_least_two": 0.9745,
+          "median_ratio_pooled": 1.0594653975146398,
+          "median_ratio_mix_weighted": 0.9864346456441571,
+          "median_ratio_mix_weighted_shrinkage": 1.0049065315330845
+        },
+        {
+          "strategy": "proportional",
+          "frac_at_least_two": 0.2404,
+          "median_ratio_pooled": 0.9963340935270093,
+          "median_ratio_mix_weighted": 0.9961681242265956,
+          "median_ratio_mix_weighted_shrinkage": 0.995332686355054
+        },
+        {
+          "strategy": "thompson",
+          "frac_at_least_two": 0.9804,
+          "median_ratio_pooled": 4.432511951718869,
+          "median_ratio_mix_weighted": 0.8679176376764488,
+          "median_ratio_mix_weighted_shrinkage": 1.0200011766180817
+        },
+        {
+          "strategy": "successive_halving",
+          "frac_at_least_two": 0.78955,
+          "median_ratio_pooled": 3.9480032921690817,
+          "median_ratio_mix_weighted": 0.7895719312043189,
+          "median_ratio_mix_weighted_shrinkage": 1.0708878494372205
+        }
+      ]
     }
   },
   "predictions": [
@@ -2640,11 +2674,47 @@
     },
     {
       "id": 7,
-      "verdict": "pending",
+      "verdict": "mixed",
       "numbers": {
-        "note": "rarefail.experiments_alloc.verdict_p7 not available: FileNotFoundError: [Errno 2] No such file or directory: 'results/e4.json'"
+        "reps": 20000,
+        "frac_at_least_two_thompson": 0.9804,
+        "frac_at_least_two_uniform": 0.9745,
+        "thompson_shrinkage_median_ratio": 1.0200011766180817,
+        "ranking": "primary: top three by (k + 1) / (n + 2), the posterior mean under the Beta(1, 1) prior, ties at random",
+        "clauses": [
+          {
+            "clause": "Thompson minus uniform, fraction of campaigns finding at least two of the three worst",
+            "value": 0.0059,
+            "se": 0.0014259597357774176,
+            "reps": 20000,
+            "relation": ">=",
+            "threshold": 0.15,
+            "holds": false
+          },
+          {
+            "clause": "Thompson: median of pooled rate / true deployment rate",
+            "value": 4.432511951718869,
+            "se": 0.02302168691978368,
+            "reps": 20000,
+            "relation": ">",
+            "threshold": 2.0,
+            "holds": true
+          },
+          {
+            "clause": "Thompson: median of mix-weighted estimate / true deployment rate",
+            "value": 0.8679176376764488,
+            "se": 0.0017132669996587357,
+            "reps": 20000,
+            "relation": "within",
+            "threshold": [
+              0.75,
+              1.25
+            ],
+            "holds": true
+          }
+        ]
       },
-      "text": "Adaptive search finds the worst categories and ruins the pooled rate (E4)."
+      "text": "Thompson sampling found at least two of the three worst categories in 98.0% of campaigns against 97.5% for uniform allocation, a difference of +0.6 points (predicted: at least +15). The pooled rate from a Thompson campaign was 4.43 times the truth in the median campaign (predicted: above 2). The mix-weighted estimate from the same campaigns had a median of 0.87 times the truth (predicted: 0.75 to 1.25)."
     },
     {
       "id": 8,
